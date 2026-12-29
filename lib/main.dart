@@ -25,6 +25,7 @@ import 'providers/friends/friends_provider.dart';
 import 'core/providers/responsive_provider.dart';
 import 'core/providers/sidebar_provider.dart';
 
+import 'core/services/image_cache_manager.dart';
 import 'core/services/local_storage_service.dart';
 import 'core/auth/auth_wrapper.dart';
 import 'core/services/api_client.dart';
@@ -40,6 +41,9 @@ void main() async {
   // Optimizar tamaño del caché de imágenes en memoria para fluidez extrema
   PaintingBinding.instance.imageCache.maximumSize = 2500;
   PaintingBinding.instance.imageCache.maximumSizeBytes = 300 << 20; // 300 MB
+
+  // Caché en disco con capacidad suficiente para colecciones grandes
+  AppImageCacheManager.install();
 
   // Inicializar Firebase
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);

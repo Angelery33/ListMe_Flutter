@@ -26,6 +26,7 @@ dependencies:
   firebase_storage: ^12.4.4
   flutter_reorderable_grid_view: ^4.0.0
   cached_network_image: ^4.0.4
+  flutter_cache_manager: ^3.4.5
 
 dev_dependencies:
   flutter_test:
