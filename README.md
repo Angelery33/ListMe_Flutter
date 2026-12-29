@@ -2,14 +2,14 @@
 
 > **Organiza cualquier cosa que quieras recordar, coleccionar o seguir** — en un solo lugar, desde cualquier dispositivo.
 
-ListMe es una aplicación multiplataforma (Android, Web, Windows) construida con Flutter que permite crear listas de cualquier tipo: películas pendientes, restaurantes visitados, libros leídos, ideas de tatuajes, lugares que visitar, videojuegos completados o cualquier colección que se te ocurra. Los usuarios pueden añadir ítems de forma manual o importarlos desde APIs externas (TMDb, OMDb, Google Books, MAL/Jikan), personalizar cada ítem con atributos propios y compartir sus listas con otros usuarios mediante invitaciones.
+ListMe es una aplicación multiplataforma (Android, Web, Windows) construida con Flutter que permite crear listas de cualquier tipo: películas pendientes, restaurantes visitados, libros leídos, ideas de tatuajes, lugares que visitar, videojuegos completados o cualquier colección que se te ocurra. Los usuarios pueden añadir ítems de forma manual o importarlos desde APIs externas (TMDb, OMDb, Google Books, MyAnimeList), personalizar cada ítem con atributos propios y compartir sus listas con otros usuarios mediante invitaciones.
 
 ---
 
 ## Características principales
 
 - **Listas para todo** — crea listas de cualquier tipo: media, lugares, ideas, colecciones físicas o lo que necesites
-- **Importación desde APIs** — busca y añade contenido directamente desde TMDb, OMDb, Google Books y MyAnimeList (Jikan)
+- **Importación desde APIs** — busca y añade contenido directamente desde TMDb, OMDb, Google Books y MyAnimeList
 - **Atributos dinámicos** — cada ítem puede tener atributos personalizados (puntuación, estado, fecha, notas, precio…)
 - **Galería de imágenes** — sube fotos a cada ítem y elige una imagen favorita como miniatura
 - **Listas compartidas** — invita a otros usuarios a colaborar en tus listas

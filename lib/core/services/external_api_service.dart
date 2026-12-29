@@ -1,14 +1,15 @@
 import 'dart:convert';
+import 'package:dio/dio.dart';
 import 'package:http/http.dart' as http;
 import 'logger_service.dart';
 import 'api_client.dart';
 
 /// Servicio singleton que envuelve múltiples APIs de medios de terceros (Google Books,
-/// MyAnimeList a través de Jikan, MangaDex, OMDb y TMDb).
+/// MyAnimeList, MangaDex, OMDb y TMDb).
 ///
-/// TMDb y Google Books se enrutan a través del proxy del backend para que las
-/// claves de API nunca se distribuyan en los binarios de la app. El resto de
-/// fuentes (Jikan, MangaDex, OMDb) se siguen llamando directamente.
+/// TMDb, Google Books y MyAnimeList se enrutan a través del proxy del backend para
+/// que las claves de API nunca se distribuyan en los binarios de la app. El resto de
+/// fuentes (MangaDex, OMDb) se siguen llamando directamente.
 ///
 /// Cada método devuelve una lista normalizada de registros `Map<String, dynamic>`
 /// con campos consistentes entre fuentes (`name`, `description`, `imagePath`,
@@ -238,7 +239,7 @@ class ExternalApiService {
     }
   }
 
-  /// Busca anime en MyAnimeList (a través de la API Jikan v4) que coincida con [query].
+  /// Busca anime en MyAnimeList (API oficial, a través del backend) que coincida con [query].
   ///
   /// [query] El título del anime a buscar.
   /// [page] Número de página basado en 1.
@@ -246,10 +247,10 @@ class ExternalApiService {
     required String query,
     int page = 1,
   }) async {
-    return _searchJikan('anime', query, page: page);
+    return _searchMAL('anime', query, page: page);
   }
 
-  /// Busca manga en MyAnimeList (a través de la API Jikan v4) que coincida con [query].
+  /// Busca manga en MyAnimeList (API oficial, a través del backend) que coincida con [query].
   ///
   /// [query] El título del manga a buscar.
   /// [page] Número de página basado en 1.
@@ -257,7 +258,7 @@ class ExternalApiService {
     required String query,
     int page = 1,
   }) async {
-    return _searchJikan('manga', query, page: page);
+    return _searchMAL('manga', query, page: page);
   }
 
   /// Busca manga combinando MAL, Google Books (Tomos) y MangaDex en paralelo.
@@ -313,106 +314,124 @@ class ExternalApiService {
     return combined;
   }
 
-  Future<List<Map<String, dynamic>>> _searchJikan(
+  /// Consulta la API oficial de MyAnimeList a través del proxy del backend, que
+  /// guarda el Client ID.
+  ///
+  /// Lanza una [Exception] con el código de estado si la búsqueda falla, para que
+  /// la pantalla pueda distinguir un error de una búsqueda sin resultados.
+  Future<List<Map<String, dynamic>>> _searchMAL(
     String type,
     String query, {
     int page = 1,
   }) async {
-    final url = Uri.parse(
-      'https://api.jikan.moe/v4/$type?q=${Uri.encodeComponent(query)}&page=$page&limit=10',
-    );
     try {
-      var response = await http.get(url).timeout(const Duration(seconds: 10));
-
-      // Jikan limita a 3 req/seg — si devuelve 429 esperamos y reintentamos una vez
-      if (response.statusCode == 429) {
-        await Future.delayed(const Duration(seconds: 2));
-        response = await http.get(url).timeout(const Duration(seconds: 10));
-      }
-
-      if (response.statusCode != 200) {
-        _logger.error('Jikan $type error ${response.statusCode}: ${response.body}');
-        return [];
-      }
-      final data = json.decode(response.body);
+      final response = await ApiClient.instance.dio.get(
+        '/search/mal',
+        queryParameters: {'query': query, 'type': type, 'page': page},
+      );
+      final data = response.data is String
+          ? json.decode(response.data as String)
+          : response.data;
       final items = data['data'] as List? ?? [];
-      return items.map((item) {
-          final isAnime = type == 'anime';
-
-          // Extraer año
-          String? year;
-          if (isAnime && item['aired']?['from'] != null) {
-            year = item['aired']['from'].toString().substring(0, 4);
-          } else if (!isAnime && item['published']?['from'] != null) {
-            year = item['published']['from'].toString().substring(0, 4);
-          }
-
-          // Extraer episodios/capítulos/volúmenes
-          final episodes = item['episodes'];
-          final chapters = item['chapters'];
-          final volumes = item['volumes'];
-
-          // Extraer duración por episodio
-          int? durationMinutes;
-          if (item['duration'] != null) {
-            final durationStr = item['duration'].toString();
-            final match = RegExp(r'(\d+)').firstMatch(durationStr);
-            if (match != null) {
-              durationMinutes = int.tryParse(match.group(1)!);
-            }
-          }
-
-          // Extraer estudio
-          String? studio;
-          if (item['studios'] != null && (item['studios'] as List).isNotEmpty) {
-            studio = item['studios'][0]['name'];
-          }
-
-          // Extraer rating
-          String? rating;
-          if (item['rating'] != null) {
-            rating = item['rating'].toString();
-          }
-
-          return {
-            'source': isAnime ? 'MyAnimeList (Anime)' : 'MyAnimeList (Manga)',
-            'remoteId': item['mal_id'].toString(),
-            'name': item['title'] ?? 'Sin título',
-            'nameEnglish': item['title_english'],
-            'nameJapanese': item['title_japanese'],
-            'description': item['synopsis'] ?? '',
-            'imagePath': item['images']?['jpg']?['image_url'],
-            'imagePathLarge': item['images']?['jpg']?['large_image_url'],
-            'imagePathSmall': item['images']?['jpg']?['image_url'],
-            'genre': (item['genres'] as List?)?.isNotEmpty == true
-                ? item['genres'][0]['name']
-                : '',
-            'genres': (item['genres'] as List?)
-                ?.map((g) => g['name'])
-                .join(', '),
-            'year': year ?? '',
-            'score': (item['score'] as num?)?.toDouble() ?? 0.0,
-            'episodes': episodes,
-            'totalEpisodes': episodes,
-            'chapters': chapters,
-            'totalChapters': chapters,
-            'volumes': volumes,
-            'totalVolumes': volumes,
-            'durationMinutes': durationMinutes,
-            'status': _translateStatus(item['status']),
-            'statusRaw': item['status'],
-            'rating': rating,
-            'studio': studio,
-            'externalRating': (item['score'] as num?)?.toDouble(),
-            'rank': item['rank'],
-            'popularity': item['popularity'],
-            'favorites': item['favorites'],
-          };
-        }).toList();
-    } catch (e) {
-      _logger.error('Error searching Jikan $type: $e');
+      return items
+          .map((item) => _mapMALNode(type, item['node'] as Map<String, dynamic>))
+          .toList();
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      // MAL responde 400 a consultas que no admite (por ejemplo, muy cortas).
+      if (status == 400) return [];
+      _logger.error('Error searching MAL $type: $e');
+      throw Exception(status == null
+          ? 'SocketException: no se pudo contactar con el servidor'
+          : 'Error de MyAnimeList ($status)');
     }
-    return [];
+  }
+
+  /// Convierte un resultado de MyAnimeList a los campos comunes de la app.
+  Map<String, dynamic> _mapMALNode(String type, Map<String, dynamic> node) {
+    final isAnime = type == 'anime';
+
+    // MAL usa 0 cuando todavía no conoce el total
+    int? known(dynamic value) => value is int && value > 0 ? value : null;
+
+    final startDate = node['start_date']?.toString();
+    final year = startDate != null && startDate.length >= 4
+        ? startDate.substring(0, 4)
+        : '';
+    final genres = ((node['genres'] as List?) ?? [])
+        .map((g) => g['name'].toString())
+        .toList();
+    final studios = (node['studios'] as List?) ?? [];
+    final authors = ((node['authors'] as List?) ?? [])
+        .map((a) => '${a['node']?['first_name'] ?? ''} ${a['node']?['last_name'] ?? ''}'.trim())
+        .where((name) => name.isNotEmpty)
+        .join(', ');
+    final seconds = known(node['average_episode_duration']);
+    final score = (node['mean'] as num?)?.toDouble();
+    final image = node['main_picture']?['medium'];
+    final titles = node['alternative_titles'] as Map?;
+    String? title(String key) {
+      final value = titles?[key]?.toString() ?? '';
+      return value.isEmpty ? null : value;
+    }
+
+    final episodes = known(node['num_episodes']);
+    final chapters = known(node['num_chapters']);
+    final volumes = known(node['num_volumes']);
+
+    return {
+      'source': isAnime ? 'MyAnimeList (Anime)' : 'MyAnimeList (Manga)',
+      'remoteId': node['id'].toString(),
+      'name': node['title'] ?? 'Sin título',
+      'nameEnglish': title('en'),
+      'nameJapanese': title('ja'),
+      'description': node['synopsis'] ?? '',
+      'imagePath': image,
+      'imagePathLarge': node['main_picture']?['large'],
+      'imagePathSmall': image,
+      'genre': genres.isNotEmpty ? genres.first : '',
+      'genres': genres.join(', '),
+      'year': year,
+      'score': score ?? 0.0,
+      'episodes': episodes,
+      'totalEpisodes': episodes,
+      'chapters': chapters,
+      'totalChapters': chapters,
+      'volumes': volumes,
+      'totalVolumes': volumes,
+      'author': authors.isEmpty ? null : authors,
+      'durationMinutes': seconds == null ? null : (seconds / 60).round(),
+      'status': _translateMALStatus(node['status']?.toString()),
+      'statusRaw': node['status'],
+      'rating': node['rating'],
+      'studio': studios.isNotEmpty ? studios.first['name'] : null,
+      'externalRating': score,
+      'rank': node['rank'],
+      'popularity': node['popularity'],
+    };
+  }
+
+  /// Traduce los códigos de estado de MyAnimeList al español.
+  String _translateMALStatus(String? status) {
+    switch (status) {
+      case 'finished_airing':
+      case 'finished':
+        return 'Finalizado';
+      case 'currently_airing':
+        return 'En emisión';
+      case 'not_yet_aired':
+        return 'Sin emitir';
+      case 'currently_publishing':
+        return 'En publicación';
+      case 'not_yet_published':
+        return 'Sin publicar';
+      case 'on_hiatus':
+        return 'En pausa';
+      case 'discontinued':
+        return 'Descontinuado';
+      default:
+        return status ?? '';
+    }
   }
 
   /// Busca manga en MangaDex que coincida con [query] y devuelve hasta 10 resultados
