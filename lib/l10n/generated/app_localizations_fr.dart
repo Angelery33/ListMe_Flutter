@@ -1249,4 +1249,8 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get listOwnerCollaborator => 'Collaborateur';
+
+  @override
+  String get itemImageUploadFailed =>
+      'L\'élément a été enregistré, mais une photo n\'a pas pu être envoyée.';
 }

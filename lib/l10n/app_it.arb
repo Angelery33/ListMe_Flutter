@@ -420,5 +420,6 @@
   "socialFeedComingSoon": "Prossimamente\nfeed amici",
 
   "listOwnerYou": "Tua",
-  "listOwnerCollaborator": "Collaboratore"
+  "listOwnerCollaborator": "Collaboratore",
+  "itemImageUploadFailed": "L'elemento è stato salvato, ma una foto non è stata caricata."
 }

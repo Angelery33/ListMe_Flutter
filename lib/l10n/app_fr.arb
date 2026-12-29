@@ -420,5 +420,6 @@
   "socialFeedComingSoon": "Prochainement\nfil d'actualité",
 
   "listOwnerYou": "La vôtre",
-  "listOwnerCollaborator": "Collaborateur"
+  "listOwnerCollaborator": "Collaborateur",
+  "itemImageUploadFailed": "L'élément a été enregistré, mais une photo n'a pas pu être envoyée."
 }

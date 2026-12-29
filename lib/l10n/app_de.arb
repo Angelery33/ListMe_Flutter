@@ -420,5 +420,6 @@
   "socialFeedComingSoon": "Demnächst\nFreundes-Feed",
 
   "listOwnerYou": "Deine",
-  "listOwnerCollaborator": "Mitarbeiter"
+  "listOwnerCollaborator": "Mitarbeiter",
+  "itemImageUploadFailed": "Der Eintrag wurde gespeichert, aber ein Foto konnte nicht hochgeladen werden."
 }

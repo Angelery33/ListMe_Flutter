@@ -455,5 +455,6 @@
   "socialFeedComingSoon": "Próximamente\nfeed de amigos",
 
   "listOwnerYou": "Tuya",
-  "listOwnerCollaborator": "Colaborador"
+  "listOwnerCollaborator": "Colaborador",
+  "itemImageUploadFailed": "El ítem se guardó, pero alguna foto no se pudo subir."
 }

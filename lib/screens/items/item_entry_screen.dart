@@ -608,6 +608,7 @@ class _ItemEntryScreenState extends State<ItemEntryScreen> {
     List<ItemImageModel?> uploaded = const [];
     if (_newImageFiles.isNotEmpty) {
       uploaded = await _uploadImagesToCloud(savedItemId);
+      _failedUploads = uploaded.where((image) => image == null).length;
     }
 
     // Determinar la imagen persistida que coincide con la posición favorita seleccionada.
@@ -635,6 +636,9 @@ class _ItemEntryScreenState extends State<ItemEntryScreen> {
     }
     return null;
   }
+
+  /// Fotos nuevas que no se pudieron subir en el último guardado.
+  int _failedUploads = 0;
 
   /// Valida el formulario, persiste el [ItemModel], sube imágenes, marca la favorita,
   /// guarda atributos importados y cierra la pantalla con `true`.
@@ -695,7 +699,14 @@ class _ItemEntryScreenState extends State<ItemEntryScreen> {
         } catch (_) {}
       }
 
-      if (mounted) Navigator.pop(context, true);
+      if (mounted) {
+        if (_failedUploads > 0) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(context.l10n.itemImageUploadFailed)),
+          );
+        }
+        Navigator.pop(context, true);
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

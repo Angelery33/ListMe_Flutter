@@ -420,5 +420,6 @@
   "socialFeedComingSoon": "Coming soon\nfriends feed",
 
   "listOwnerYou": "Yours",
-  "listOwnerCollaborator": "Collaborator"
+  "listOwnerCollaborator": "Collaborator",
+  "itemImageUploadFailed": "The item was saved, but a photo could not be uploaded."
 }

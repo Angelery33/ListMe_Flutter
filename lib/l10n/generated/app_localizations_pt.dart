@@ -1241,4 +1241,8 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get listOwnerCollaborator => 'Colaborador';
+
+  @override
+  String get itemImageUploadFailed =>
+      'O item foi guardado, mas não foi possível carregar uma foto.';
 }

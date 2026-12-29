@@ -1241,4 +1241,8 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get listOwnerCollaborator => 'Col·laborador';
+
+  @override
+  String get itemImageUploadFailed =>
+      'L\'element s\'ha desat, però alguna foto no s\'ha pogut pujar.';
 }

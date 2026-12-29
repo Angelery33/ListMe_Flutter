@@ -1245,4 +1245,8 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get listOwnerCollaborator => 'Mitarbeiter';
+
+  @override
+  String get itemImageUploadFailed =>
+      'Der Eintrag wurde gespeichert, aber ein Foto konnte nicht hochgeladen werden.';
 }

@@ -1234,4 +1234,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listOwnerCollaborator => 'Collaborator';
+
+  @override
+  String get itemImageUploadFailed =>
+      'The item was saved, but a photo could not be uploaded.';
 }

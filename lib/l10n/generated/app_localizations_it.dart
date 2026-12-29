@@ -1244,4 +1244,8 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get listOwnerCollaborator => 'Collaboratore';
+
+  @override
+  String get itemImageUploadFailed =>
+      'L\'elemento è stato salvato, ma una foto non è stata caricata.';
 }

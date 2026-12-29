@@ -2485,6 +2485,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Colaborador'**
   String get listOwnerCollaborator;
+
+  /// No description provided for @itemImageUploadFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'El ítem se guardó, pero alguna foto no se pudo subir.'**
+  String get itemImageUploadFailed;
 }
 
 class _AppLocalizationsDelegate
