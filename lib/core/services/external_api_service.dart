@@ -64,7 +64,7 @@ class ExternalApiService {
     bool mangaMode = false,
     bool comicMode = false,
   }) async {
-    final int startIndex = (page - 1) * 10;
+    final int startIndex = (page - 1) * 15;
     final effectiveQuery = (author != null && author.trim().isNotEmpty)
         ? '$query+inauthor:${Uri.encodeComponent(author.trim())}'
         : query;
@@ -276,6 +276,9 @@ class ExternalApiService {
   }) async {
     final hasVolumeIndicator = RegExp(r'\d+').hasMatch(query);
 
+    // La consulta a Books ya se hizo y no devolvió nada: no se repite.
+    var booksAlreadyEmpty = false;
+
     if (hasVolumeIndicator) {
       try {
         final booksResults = await searchBooks(
@@ -289,11 +292,14 @@ class ExternalApiService {
               .map((b) => {...b, 'source': 'Manga (Tomos)'})
               .toList();
         }
+        booksAlreadyEmpty = true;
       } catch (_) {}
     }
 
     final results = await Future.wait([
-      searchBooks(query: query, page: page, apiKey: googleBooksApiKey, mangaMode: true)
+      (booksAlreadyEmpty
+              ? Future.value(<Map<String, dynamic>>[])
+              : searchBooks(query: query, page: page, apiKey: googleBooksApiKey, mangaMode: true))
           .then((list) => list.map((b) => {...b, 'source': 'Manga (Tomos)'}).toList())
           .catchError((_) => <Map<String, dynamic>>[]),
       searchMangaMAL(query: query, page: page)

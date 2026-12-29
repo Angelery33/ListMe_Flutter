@@ -74,6 +74,9 @@ class _SearchImportScreenState extends State<SearchImportScreen> {
     super.dispose();
   }
 
+  /// Identifica la búsqueda vigente para descartar respuestas de las anteriores.
+  int _searchGeneration = 0;
+
   /// Aplica rebote al cambio de [query] para que la búsqueda se dispare solo después de que el usuario deje
   /// de escribir durante 600 ms.
   void _onSearchChanged(String query) {
@@ -96,8 +99,11 @@ class _SearchImportScreenState extends State<SearchImportScreen> {
   /// Ejecuta una nueva búsqueda para la consulta actual, reiniciando la paginación y
   /// mostrando un indicador de carga. Muestra un mensaje de error en caso de fallo.
   void _search() async {
+    // Evita que el temporizador repita una búsqueda lanzada a mano.
+    _debounce?.cancel();
     final query = _searchController.text.trim();
     if (query.isEmpty) return;
+    final generation = ++_searchGeneration;
 
     final settings = Provider.of<SettingsProvider>(context, listen: false);
     final String omdbApiKey = settings.omdbApiKey.trim().isNotEmpty
@@ -110,12 +116,13 @@ class _SearchImportScreenState extends State<SearchImportScreen> {
       _error = null;
       _currentPage = 1;
       _hasMore = true;
+      _isLoadingMore = false;
     });
 
     try {
       final results = await _performSearch(query, 1, omdbApiKey);
 
-      if (mounted) {
+      if (mounted && generation == _searchGeneration) {
         setState(() {
           _results = results;
           _isLoading = false;
@@ -123,7 +130,7 @@ class _SearchImportScreenState extends State<SearchImportScreen> {
         });
       }
     } catch (e) {
-      if (mounted) {
+      if (mounted && generation == _searchGeneration) {
         setState(() {
           _isLoading = false;
           final raw = e.toString();
@@ -147,6 +154,7 @@ class _SearchImportScreenState extends State<SearchImportScreen> {
     final query = _searchController.text.trim();
     if (query.isEmpty || _isLoadingMore || !_hasMore) return;
 
+    final generation = _searchGeneration;
     setState(() => _isLoadingMore = true);
 
     final settings = Provider.of<SettingsProvider>(context, listen: false);
@@ -158,7 +166,7 @@ class _SearchImportScreenState extends State<SearchImportScreen> {
       final nextPage = _currentPage + 1;
       final results = await _performSearch(query, nextPage, omdbApiKey);
 
-      if (mounted) {
+      if (mounted && generation == _searchGeneration) {
         setState(() {
           _results.addAll(results);
           _currentPage = nextPage;
@@ -167,8 +175,12 @@ class _SearchImportScreenState extends State<SearchImportScreen> {
         });
       }
     } catch (e) {
-      if (mounted) {
-        setState(() => _isLoadingMore = false);
+      if (mounted && generation == _searchGeneration) {
+        setState(() {
+          _isLoadingMore = false;
+          // Sin esto, cada desplazamiento al final reintentaría sin espera.
+          _hasMore = false;
+        });
       }
     }
   }
