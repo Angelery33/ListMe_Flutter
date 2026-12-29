@@ -194,20 +194,27 @@ class ListsProvider extends ChangeNotifier {
     try {
       final libraryItems = await _itemsRepository.getAllItems(libraryId: id);
 
-      // Borrado paralelo: obtener imágenes de todos los ítems simultáneamente
-      await Future.wait(
-        libraryItems.where((item) => item.id != null).map((item) async {
-          final images = await _itemsRepository.getItemImages(item.id!);
-          // Borrar imágenes de galería y portada en paralelo
-          await Future.wait([
-            ...images
-                .where((img) => img.imageUri?.isNotEmpty ?? false)
-                .map((img) => _firebaseStorage.deleteImage(img.imageUri)),
-            if (item.imagePath?.isNotEmpty ?? false)
-              _firebaseStorage.deleteImage(item.imagePath),
-          ]);
-          await _itemsRepository.deleteItem(item.id!);
-        }),
+      final items = libraryItems.where((item) => item.id != null).toList();
+
+      // Primero las imágenes de todos los ítems, en tandas para no saturar
+      // el servidor.
+      await _inBatches(items, (item) async {
+        final images = await _itemsRepository.getItemImages(item.id!);
+        // Borrar imágenes de galería y portada en paralelo
+        await Future.wait([
+          ...images
+              .where((img) => img.imageUri?.isNotEmpty ?? false)
+              .map((img) => _firebaseStorage.deleteImage(img.imageUri)),
+          if (item.imagePath?.isNotEmpty ?? false)
+            _firebaseStorage.deleteImage(item.imagePath),
+        ]);
+      });
+
+      // Basta con borrar los ítems raíz: el servidor borra sus hijos.
+      final ids = items.map((item) => item.id).toSet();
+      await _inBatches(
+        items.where((item) => !ids.contains(item.parentId)).toList(),
+        (item) => _itemsRepository.deleteItem(item.id!),
       );
 
       await _listsRepository.deleteLibrary(id);
@@ -219,6 +226,17 @@ class ListsProvider extends ChangeNotifier {
       _errorMessage = e.toString();
       notifyListeners();
       return false;
+    }
+  }
+
+  /// Ejecuta [action] sobre [elements] con un máximo de cinco a la vez.
+  Future<void> _inBatches<T>(
+    List<T> elements,
+    Future<void> Function(T) action,
+  ) async {
+    const batchSize = 5;
+    for (var i = 0; i < elements.length; i += batchSize) {
+      await Future.wait(elements.skip(i).take(batchSize).map(action));
     }
   }
 
