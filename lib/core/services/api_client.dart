@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:list_me/core/services/auth_service.dart';
 import 'package:list_me/core/config/constants.dart';
 import 'package:list_me/core/services/logger_service.dart';
@@ -107,14 +108,18 @@ class ApiClient {
       ),
     );
 
-    _dio.interceptors.add(
-      LogInterceptor(
-        requestHeader: false,
-        requestBody: false,
-        responseHeader: false,
-        responseBody: true,
-      ),
-    );
+    // Solo en depuración, y sin cabeceras ni cuerpos (pueden contener tokens
+    // y datos personales).
+    if (kDebugMode) {
+      _dio.interceptors.add(
+        LogInterceptor(
+          requestHeader: false,
+          requestBody: false,
+          responseHeader: false,
+          responseBody: false,
+        ),
+      );
+    }
   }
 
   /// La instancia subyacente de [Dio], expuesta para que los repositorios puedan realizar solicitudes

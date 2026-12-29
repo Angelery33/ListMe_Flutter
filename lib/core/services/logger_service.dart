@@ -47,8 +47,11 @@ class ConsoleSink implements LogSink {
 
   const ConsoleSink({this.minimumLevel = LogLevel.debug});
 
+  /// En release no se escribe nada: los mensajes y errores pueden incluir URLs
+  /// y datos personales, y [debugPrint] también imprime en producción.
   @override
-  bool shouldLog(LogLevel level) => level.index >= minimumLevel.index;
+  bool shouldLog(LogLevel level) =>
+      !kReleaseMode && level.index >= minimumLevel.index;
 
   @override
   void write(LogEntry entry) {
@@ -118,9 +121,9 @@ class LoggerConfig {
 
 /// Singleton de registro para toda la aplicación.
 ///
-/// Despacha las entradas de registro a un conjunto configurable de objetos [LogSink]. En compilaciones
-/// de depuración, se añade automáticamente un [ConsoleSink] en [LogLevel.debug]; en compilaciones
-/// de producción, el nivel mínimo se eleva a [LogLevel.info] para reducir el ruido.
+/// Despacha las entradas de registro a un conjunto configurable de objetos [LogSink]. Se añade
+/// automáticamente un [ConsoleSink]: en depuración escribe desde [LogLevel.debug], en profile desde
+/// [LogLevel.info] y en release no escribe nada.
 ///
 /// Uso:
 /// ```dart

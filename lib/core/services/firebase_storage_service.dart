@@ -17,6 +17,12 @@ class FirebaseStorageService {
 
   final FirebaseStorage _storage = FirebaseStorage.instance;
 
+  /// Escribe [message] solo en depuración. No debe incluir URLs, nombres de
+  /// archivo ni rutas: pueden contener tokens o identificadores de usuario.
+  void _debugLog(String message) {
+    if (kDebugMode) debugPrint('FirebaseStorage: $message');
+  }
+
   /// Sube [imageFile] a Firebase Storage y devuelve la URL de descarga pública.
   ///
   /// El archivo se almacena bajo `items/<itemId>_<timestamp><ext>` y se sirve con
@@ -29,7 +35,7 @@ class FirebaseStorageService {
       final name = imageFile.name;
       final ext = name.contains('.') ? '.${name.split('.').last}' : '.jpg';
       final fileName = '${itemId}_${DateTime.now().millisecondsSinceEpoch}$ext';
-      debugPrint('FirebaseStorage: Subiendo $fileName');
+      _debugLog('Subiendo imagen');
       final ref = _storage.ref().child('items').child(fileName);
 
       final bytes = await imageFile.readAsBytes();
@@ -43,11 +49,11 @@ class FirebaseStorageService {
 
       final snapshot = await uploadTask.whenComplete(() {});
       final downloadUrl = await snapshot.ref.getDownloadURL();
-      debugPrint('FirebaseStorage: URL=$downloadUrl');
+      _debugLog('Imagen subida');
 
       return downloadUrl;
     } catch (e) {
-      debugPrint('FirebaseStorage Error: $e');
+      _debugLog('Error al subir imagen (${e.runtimeType})');
       return null;
     }
   }
@@ -63,11 +69,11 @@ class FirebaseStorageService {
     final name = imageFile.name;
     final ext = name.contains('.') ? '.${name.split('.').last}' : '.jpg';
     final fileName = '${userId}_${DateTime.now().millisecondsSinceEpoch}$ext';
-    debugPrint('FirebaseStorage: Subiendo foto de perfil $fileName (path=${imageFile.path})');
+    _debugLog('Subiendo foto de perfil');
     final ref = _storage.ref().child('profiles').child(fileName);
 
     final bytes = await imageFile.readAsBytes();
-    debugPrint('FirebaseStorage: Bytes leídos: ${bytes.length}');
+    _debugLog('Bytes leídos: ${bytes.length}');
 
     final uploadTask = ref.putData(
       bytes,
@@ -79,7 +85,7 @@ class FirebaseStorageService {
 
     final snapshot = await uploadTask.whenComplete(() {});
     final downloadUrl = await snapshot.ref.getDownloadURL();
-    debugPrint('FirebaseStorage: Foto de perfil URL=$downloadUrl');
+    _debugLog('Foto de perfil subida');
     return downloadUrl;
   }
 
@@ -99,7 +105,7 @@ class FirebaseStorageService {
       final ref = _storage.refFromURL(imageUrl);
       await ref.delete();
     } catch (e) {
-      debugPrint('FirebaseStorage delete error: $e');
+      _debugLog('Error al borrar imagen (${e.runtimeType})');
     }
   }
 }

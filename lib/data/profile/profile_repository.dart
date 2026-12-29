@@ -21,7 +21,6 @@ class ProfileRepository {
     try {
       _logger.debug('ProfileRepository: Obteniendo datos del usuario actual');
       final response = await _apiClient.dio.get('/auth/me');
-      _logger.debug('ProfileRepository: Datos obtenidos: ${response.data}');
       return UserModel.fromJson(response.data);
     } catch (e) {
       _logger.error('ProfileRepository: Error al obtener usuario', e);
