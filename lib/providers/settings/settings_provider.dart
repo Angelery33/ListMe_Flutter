@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../core/services/app_image_cache.dart';
 
 enum SharedListsLayout { section, tab, bottom }
 
@@ -134,7 +135,7 @@ class SettingsProvider extends ChangeNotifier {
 
   /// Limpia todas las imágenes almacenadas en la caché del dispositivo.
   Future<void> clearImageCache() async {
-    await DefaultCacheManager().emptyCache();
+    await AppImageCache.instance.emptyCache();
     notifyListeners();
   }
 
