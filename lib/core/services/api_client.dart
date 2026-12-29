@@ -22,6 +22,8 @@ class ApiClient {
   late final Dio _dio;
   final AuthService _authService = AuthService.instance;
   bool _isRefreshing = false;
+  static const _retriedKey = 'auth_retried';
+  static const _noRefreshPaths = ['/auth/login', '/auth/register', '/auth/refresh'];
   final List<Completer<bool>> _queuedRequests = [];
 
   // Controlador que emite un evento cuando la sesión expira sin poder renovarse,
@@ -53,7 +55,10 @@ class ApiClient {
         onError: (DioException e, handler) async {
           _logger.error('API Error: ${e.message} (Status: ${e.response?.statusCode})', e, e.stackTrace);
 
-          if (e.response?.statusCode == 401) {
+          final request = e.requestOptions;
+          if (e.response?.statusCode == 401 &&
+              request.extra[_retriedKey] != true &&
+              !_noRefreshPaths.any(request.uri.path.endsWith)) {
             _logger.warning('Token expirado o inválido (401), intentando refresh...');
 
             if (_isRefreshing) {
@@ -62,45 +67,37 @@ class ApiClient {
               _queuedRequests.add(completer);
               final success = await completer.future;
 
-              if (success) {
-                final newToken = await TokenStorage.getAccessToken();
-                if (newToken != null) {
-                  e.requestOptions.headers['Authorization'] = 'Bearer $newToken';
-                  final retryResponse = await _dio.fetch(e.requestOptions);
-                  return handler.resolve(retryResponse);
-                }
-              }
+              if (success) return _retry(e, handler);
               return handler.next(e);
             }
 
             _isRefreshing = true;
             bool refreshSuccess = false;
             try {
-              final refreshed = await _authService.refreshToken();
-              refreshSuccess = refreshed;
+              refreshSuccess = await _authService.refreshToken();
 
-              if (refreshed) {
-                _logger.info('Token refrescado exitosamente, reintentando solicitud...');
-                final newToken = await TokenStorage.getAccessToken();
-                if (newToken != null) {
-                  e.requestOptions.headers['Authorization'] = 'Bearer $newToken';
-                  final retryResponse = await _dio.fetch(e.requestOptions);
-                  return handler.resolve(retryResponse);
-                }
-              } else {
+              if (!refreshSuccess) {
                 // Solo forzar logout si los tokens ya fueron borrados (servidor los rechazó).
-                // Si fue error de red, los tokens siguen en storage — no desconectamos.
+                // En cualquier otro fallo los tokens siguen en storage — no desconectamos.
                 final stillHasTokens = await TokenStorage.getRefreshToken() != null;
                 if (!stillHasTokens) {
                   _logger.warning('No se pudo refrescar el token, redirigiendo a login');
                   _logoutController.add(null);
                 } else {
-                  _logger.warning('Refresh falló por red pero tokens conservados, propagando error 401');
+                  _logger.warning('Refresh falló pero tokens conservados, propagando error 401');
                 }
               }
+            } catch (refreshError) {
+              _logger.error('Error al gestionar el refresh', refreshError);
             } finally {
+              // Se libera antes de reintentar para no bloquear otras peticiones.
               _isRefreshing = false;
               _processQueuedRequests(success: refreshSuccess);
+            }
+
+            if (refreshSuccess) {
+              _logger.info('Token refrescado exitosamente, reintentando solicitud...');
+              return _retry(e, handler);
             }
           }
           return handler.next(e);
@@ -119,6 +116,29 @@ class ApiClient {
           responseBody: false,
         ),
       );
+    }
+  }
+
+  /// Reintenta una única vez la petición de [error] con el token actual y
+  /// resuelve siempre [handler], también si el reintento falla.
+  Future<void> _retry(DioException error, ErrorInterceptorHandler handler) async {
+    try {
+      final token = await TokenStorage.getAccessToken();
+      if (token == null) return handler.next(error);
+
+      final request = error.requestOptions;
+      request.extra[_retriedKey] = true;
+      request.headers['Authorization'] = 'Bearer $token';
+      // Un FormData ya enviado no se puede volver a enviar.
+      final data = request.data;
+      if (data is FormData) request.data = data.clone();
+
+      return handler.resolve(await _dio.fetch(request));
+    } on DioException catch (retryError) {
+      return handler.next(retryError);
+    } catch (retryError) {
+      _logger.error('Error al reintentar la solicitud', retryError);
+      return handler.next(error);
     }
   }
 

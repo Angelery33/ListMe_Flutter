@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:list_me/core/services/api_client.dart';
 import 'package:list_me/core/services/logger_service.dart';
 import 'package:list_me/core/services/token_storage.dart';
@@ -17,6 +18,10 @@ class AuthService {
   bool _isRefreshing = false;
 
   AuthService._();
+
+  /// Permite simular en los tests las respuestas del refresco.
+  @visibleForTesting
+  HttpClientAdapter? httpClientAdapter;
 
   /// Intercambia el token de refresco almacenado por un nuevo par de tokens de acceso/refresco.
   ///
@@ -51,6 +56,8 @@ class AuthService {
           receiveTimeout: const Duration(seconds: 10),
         ),
       );
+      final adapter = httpClientAdapter;
+      if (adapter != null) dio.httpClientAdapter = adapter;
 
       final response = await dio.post(
         '/auth/refresh',
