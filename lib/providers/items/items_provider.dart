@@ -21,6 +21,9 @@ class ItemsProvider extends ChangeNotifier {
   bool _isLoading = false;
 
   /// Lista de elementos en memoria, siempre filtrada a elementos raíz.
+  ///
+  /// No se modifica en el sitio: cada cambio asigna una lista nueva, porque la
+  /// pantalla de la lista detecta los cambios comparando la referencia.
   List<ItemModel> _items = [];
   List<String> _cachedGenres = [];
 
@@ -223,7 +226,7 @@ class ItemsProvider extends ChangeNotifier {
       final createdItem = await _itemsRepository.createItem(newItem);
       // Los subelementos no pertenecen a la lista principal de la biblioteca.
       if (createdItem.parentId == null) {
-        _items.add(createdItem);
+        _items = [..._items, createdItem];
       }
       notifyListeners();
       return createdItem;
@@ -243,7 +246,7 @@ class ItemsProvider extends ChangeNotifier {
       final item = await _itemsRepository.updateItem(id, updatedItem);
       final index = _items.indexWhere((i) => i.id == id);
       if (index != -1) {
-        _items[index] = item;
+        _items = List.of(_items)..[index] = item;
         notifyListeners();
       }
       return true;
@@ -273,7 +276,7 @@ class ItemsProvider extends ChangeNotifier {
   Future<bool> deleteItem(int id) async {
     try {
       await _itemsRepository.deleteItem(id);
-      _items.removeWhere((i) => i.id == id);
+      _items = _items.where((i) => i.id != id).toList();
       notifyListeners();
       return true;
     } catch (e) {
@@ -361,7 +364,8 @@ class ItemsProvider extends ChangeNotifier {
   void updateLocalItem(ItemModel updated) {
     final idx = _items.indexWhere((i) => i.id == updated.id);
     if (idx != -1 && _items[idx].remoteImageUrl != updated.remoteImageUrl) {
-      _items[idx] = _items[idx].copyWith(remoteImageUrl: updated.remoteImageUrl);
+      _items = List.of(_items)
+        ..[idx] = _items[idx].copyWith(remoteImageUrl: updated.remoteImageUrl);
       notifyListeners();
     }
   }

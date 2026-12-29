@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/services/app_image_cache.dart';
 import '../../providers/settings/settings_provider.dart';
 
 /// Widget de imagen multiplataforma que resuelve la mejor URL disponible de
@@ -116,7 +115,6 @@ class UniversalImage extends StatelessWidget {
 
         return CachedNetworkImage(
           imageUrl: displayUrl,
-          cacheManager: AppImageCache.instance,
           fit: fit,
           width: width,
           height: height,

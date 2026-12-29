@@ -1,5 +1,6 @@
 import 'package:list_me/core/services/api_client.dart';
 import 'package:list_me/core/services/logger_service.dart';
+import 'package:list_me/core/utils/api_path.dart';
 import 'package:list_me/data/items/item_model.dart';
 import 'package:list_me/data/items/item_image_model.dart';
 import 'package:dio/dio.dart';
@@ -323,7 +324,7 @@ class ItemsRepository {
         'ItemsRepository: Obteniendo items de lista remota $remoteId',
       );
       final response = await _apiClient.dio.get(
-        '/items/library/remote/$remoteId',
+        '/items/library/remote/${encodePathSegment(remoteId)}',
       );
       final result = (response.data as List)
           .map((json) => ItemModel.fromJson(json))

@@ -1,5 +1,6 @@
 import 'package:list_me/core/services/api_client.dart';
 import 'package:list_me/core/services/logger_service.dart';
+import 'package:list_me/core/utils/api_path.dart';
 import 'package:list_me/data/friends/friend_model.dart';
 import 'package:list_me/data/friends/friendship_request_model.dart';
 
@@ -22,7 +23,8 @@ class FriendsRepository {
   Future<FriendshipRequestModel> sendRequest(String username) async {
     try {
       _logger.debug('FriendsRepository: Enviando solicitud a $username');
-      final response = await _apiClient.dio.post('/friends/request/$username');
+      final response = await _apiClient.dio.post(
+          '/friends/request/${encodePathSegment(username)}');
       return FriendshipRequestModel.fromJson(response.data as Map<String, dynamic>);
     } catch (e) {
       _logger.error('FriendsRepository: Error al enviar solicitud', e);
@@ -86,7 +88,7 @@ class FriendsRepository {
   Future<void> removeFriend(String username) async {
     try {
       _logger.debug('FriendsRepository: Eliminando amigo $username');
-      await _apiClient.dio.delete('/friends/$username');
+      await _apiClient.dio.delete('/friends/${encodePathSegment(username)}');
       _logger.info('FriendsRepository: Amigo $username eliminado');
     } catch (e) {
       _logger.error('FriendsRepository: Error al eliminar amigo', e);

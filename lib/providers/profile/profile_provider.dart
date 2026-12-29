@@ -162,7 +162,7 @@ class ProfileProvider extends ChangeNotifier {
 
     try {
       _user = await _profileRepository.updateProfilePhoto(photoUrl);
-      _logger.info('ProfileProvider: Foto de perfil actualizada a: $photoUrl');
+      _logger.info('ProfileProvider: Foto de perfil actualizada');
       notifyListeners();
       return true;
     } catch (e) {

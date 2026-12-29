@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/i18n/l10n_extension.dart';
@@ -525,7 +526,7 @@ class _SearchImportScreenState extends State<SearchImportScreen> {
             data['runtime'] = details['runtime'];
           }
         } catch (e) {
-          debugPrint("Error fetching TMDb anime details: $e");
+          if (kDebugMode) debugPrint("Error fetching TMDb anime details: $e");
         } finally {
           if (mounted) setState(() => _isLoading = false);
         }
@@ -576,7 +577,7 @@ class _SearchImportScreenState extends State<SearchImportScreen> {
             data['imdbId'] = details['imdbId'];
           }
         } catch (e) {
-          debugPrint("Error fetching TMDb details: $e");
+          if (kDebugMode) debugPrint("Error fetching TMDb details: $e");
         } finally {
           if (mounted) setState(() => _isLoading = false);
         }
@@ -608,7 +609,7 @@ class _SearchImportScreenState extends State<SearchImportScreen> {
             data['country'] = details['country'];
           }
         } catch (e) {
-          debugPrint("Error fetching movie details: $e");
+          if (kDebugMode) debugPrint("Error fetching movie details: $e");
         } finally {
           if (mounted) setState(() => _isLoading = false);
         }
@@ -638,7 +639,7 @@ class _SearchImportScreenState extends State<SearchImportScreen> {
             data['runtime'] = details['runtime'];
           }
         } catch (e) {
-          debugPrint("Error fetching TMDb details: $e");
+          if (kDebugMode) debugPrint("Error fetching TMDb details: $e");
         } finally {
           if (mounted) setState(() => _isLoading = false);
         }
@@ -665,7 +666,7 @@ class _SearchImportScreenState extends State<SearchImportScreen> {
             data['year'] = details['year'];
           }
         } catch (e) {
-          debugPrint("Error fetching series details: $e");
+          if (kDebugMode) debugPrint("Error fetching series details: $e");
         } finally {
           if (mounted) setState(() => _isLoading = false);
         }
