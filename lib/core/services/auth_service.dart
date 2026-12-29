@@ -27,8 +27,8 @@ class AuthService {
   ///
   /// Devuelve `true` cuando los tokens se refrescan y persisten correctamente,
   /// o `false` si no hay ningún token de refresco disponible, el servidor lo rechaza, o
-  /// ocurre cualquier error de red. En caso de fallo, los tokens almacenados se borran para que
-  /// el usuario sea redirigido a la pantalla de inicio de sesión en la próxima solicitud protegida.
+  /// falla la llamada. Los tokens almacenados solo se borran si falta el de refresco o el
+  /// servidor lo rechaza con un 401.
   Future<bool> refreshToken() async {
     if (_isRefreshing) {
       _logger.debug('AuthService: Ya hay un refresh en progreso, esperando...');
@@ -74,20 +74,17 @@ class AuthService {
         return true;
       } else {
         _logger.warning('AuthService: Error al refrescar - status ${response.statusCode}');
-        await TokenStorage.clearTokens();
         return false;
       }
     } catch (e) {
-      // Solo borramos tokens si el servidor los rechazó explícitamente (4xx).
-      // Errores de red (sin conexión, timeout) son transitorios — mantener los tokens
-      // para que el interceptor reactivo pueda reintentar más tarde.
-      final isDioError = e is DioException;
-      final hasResponse = isDioError && e.response != null;
-      if (hasResponse) {
-        _logger.error('AuthService: Servidor rechazó el refresh (${e.response?.statusCode}), borrando tokens', e);
+      // El backend responde 401 cuando el token de refresco es inválido o ha
+      // caducado; solo entonces se borran. Un 429, un 5xx o un error de red son
+      // transitorios y los tokens se conservan para reintentar más tarde.
+      if (e is DioException && e.response?.statusCode == 401) {
+        _logger.error('AuthService: Servidor rechazó el refresh (401), borrando tokens', e);
         await TokenStorage.clearTokens();
       } else {
-        _logger.warning('AuthService: Error de red al refrescar (tokens conservados): $e');
+        _logger.warning('AuthService: No se pudo refrescar (tokens conservados): $e');
       }
       return false;
     } finally {
