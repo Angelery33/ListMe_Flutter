@@ -1,4 +1,6 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:list_me/core/services/auth_service.dart';
 import 'package:list_me/data/auth/user_model.dart';
 import 'package:list_me/data/profile/profile_repository.dart';
 import 'package:list_me/data/system/system_repository.dart';
@@ -75,8 +77,10 @@ class ProfileProvider extends ChangeNotifier {
 
   /// Envía una solicitud para cambiar el nombre de usuario a [newUsername].
   ///
-  /// Actualiza [user] localmente en caso de éxito. Devuelve `true` en caso de éxito, `false`
-  /// y establece [errorMessage] en caso de fallo.
+  /// Actualiza [user] localmente y renueva los tokens en caso de éxito, porque el
+  /// token de acceso identifica al usuario por su nombre. Devuelve `true` en caso de
+  /// éxito y `false` en caso de fallo; [errorMessage] contiene entonces el mensaje del
+  /// servidor, o `null` si no envió ninguno que mostrar.
   Future<bool> updateUsername(String newUsername) async {
     if (_user == null) return false;
 
@@ -85,18 +89,29 @@ class ProfileProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final updatedUser = _user!.copyWith(username: newUsername);
+      final updatedUser = _user!.copyWith(username: newUsername.trim());
       _user = await _profileRepository.updateProfile(updatedUser);
       _logger.info('ProfileProvider: Username actualizado');
+      // Si no se pudieran renovar ahora, el nombre ya está cambiado igualmente.
+      await AuthService.instance.refreshToken();
       return true;
     } catch (e) {
-      _errorMessage = 'Error al actualizar nombre de usuario';
+      _errorMessage = _serverMessage(e);
       _logger.error('ProfileProvider: Error al actualizar username', e);
       return false;
     } finally {
       _isLoading = false;
       notifyListeners();
     }
+  }
+
+  /// Extrae el texto de una respuesta 400 del servidor, sin el prefijo "Error: ".
+  String? _serverMessage(Object error) {
+    if (error is! DioException || error.response?.statusCode != 400) return null;
+    final data = error.response?.data;
+    if (data is! String) return null;
+    final message = data.replaceFirst(RegExp(r'^Error:\s*'), '').trim();
+    return message.isEmpty ? null : message;
   }
 
   /// Cambia la contraseña de la cuenta de [currentPassword] a [newPassword].

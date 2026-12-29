@@ -548,6 +548,12 @@ abstract class AppLocalizations {
   /// **'Usuario actualizado'**
   String get profileUsernameUpdated;
 
+  /// No description provided for @profileUsernameUpdateError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo cambiar el nombre de usuario'**
+  String get profileUsernameUpdateError;
+
   /// No description provided for @profileEditSubtitle.
   ///
   /// In es, this message translates to:

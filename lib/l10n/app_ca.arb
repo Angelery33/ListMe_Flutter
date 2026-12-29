@@ -74,6 +74,7 @@
   "profileChangePassword": "Canviar contrasenya",
   "profileEditUsername": "Editar nom d'usuari",
   "profileUsernameUpdated": "Usuari actualitzat",
+  "profileUsernameUpdateError": "No s'ha pogut canviar el nom d'usuari",
   "profileEditSubtitle": "Canvia el teu nom d'usuari",
   "profileChangePasswordSubtitle": "Actualitza la teva contrasenya",
   "profileCurrentPassword": "Contrasenya actual",

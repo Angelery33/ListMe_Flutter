@@ -74,6 +74,7 @@
   "profileChangePassword": "Alterar palavra-passe",
   "profileEditUsername": "Editar nome de utilizador",
   "profileUsernameUpdated": "Utilizador atualizado",
+  "profileUsernameUpdateError": "Não foi possível alterar o nome de utilizador",
   "profileEditSubtitle": "Alterar o seu nome de utilizador",
   "profileChangePasswordSubtitle": "Atualizar a sua palavra-passe",
   "profileCurrentPassword": "Palavra-passe atual",

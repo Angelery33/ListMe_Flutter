@@ -73,6 +73,7 @@
   "profileEditProfile": "Edit profile",
   "profileEditUsername": "Edit username",
   "profileUsernameUpdated": "Username updated",
+  "profileUsernameUpdateError": "Could not change the username",
   "profileEditSubtitle": "Change your username",
   "profileChangePassword": "Change password",
   "profileChangePasswordSubtitle": "Update your password",

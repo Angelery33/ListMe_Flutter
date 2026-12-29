@@ -349,6 +349,7 @@ class _EditUsernameDialog extends StatefulWidget {
 
 class _EditUsernameDialogState extends State<_EditUsernameDialog> {
   late final TextEditingController _controller;
+  String? _error;
 
   @override
   void initState() {
@@ -364,10 +365,16 @@ class _EditUsernameDialogState extends State<_EditUsernameDialog> {
   }
 
   Future<void> _submit() async {
-    if (_controller.text.isEmpty) return;
+    final username = _controller.text.trim();
+    if (username.isEmpty) return;
+    setState(() => _error = null);
     final profile = widget.parentContext.read<ProfileProvider>();
-    final success = await profile.updateUsername(_controller.text);
-    if (success && mounted) {
+    final success = await profile.updateUsername(username);
+    if (!mounted) return;
+    if (!success) {
+      setState(() => _error =
+          profile.errorMessage ?? context.l10n.profileUsernameUpdateError);
+    } else {
       Navigator.pop(context);
       ScaffoldMessenger.of(widget.parentContext).showSnackBar(
         SnackBar(content: Text(widget.parentContext.l10n.profileUsernameUpdated)),
@@ -387,6 +394,8 @@ class _EditUsernameDialogState extends State<_EditUsernameDialog> {
         decoration: InputDecoration(
           labelText: context.l10n.profileUser,
           border: const OutlineInputBorder(),
+          errorText: _error,
+          errorMaxLines: 3,
         ),
       ),
       actions: [

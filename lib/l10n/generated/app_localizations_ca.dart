@@ -236,6 +236,10 @@ class AppLocalizationsCa extends AppLocalizations {
   String get profileUsernameUpdated => 'Usuari actualitzat';
 
   @override
+  String get profileUsernameUpdateError =>
+      'No s\'ha pogut canviar el nom d\'usuari';
+
+  @override
   String get profileEditSubtitle => 'Canvia el teu nom d\'usuari';
 
   @override

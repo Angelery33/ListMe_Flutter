@@ -236,6 +236,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get profileUsernameUpdated => 'Usuario actualizado';
 
   @override
+  String get profileUsernameUpdateError =>
+      'No se pudo cambiar el nombre de usuario';
+
+  @override
   String get profileEditSubtitle => 'Cambia tu nombre de usuario';
 
   @override
