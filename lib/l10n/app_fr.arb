@@ -295,6 +295,8 @@
   "homeSettingsSubtitle": "Themes, polices et notifications",
   "homeInfoSubtitle": "Informations sur l'application",
   "imageCrop": "Recadrer",
+  "imagePickError": "Impossible d'ajouter la photo. Réessayez ; si elle est dans le cloud, téléchargez-la d'abord.",
+  "imageCropError": "Impossible de recadrer la photo.",
   "imageMarkFavorite": "Marquer comme favori",
   "imageViewOptions": "Voir les options",
   "entryImportFromApi": "Importer depuis l'API",

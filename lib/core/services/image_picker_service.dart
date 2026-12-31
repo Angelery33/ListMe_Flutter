@@ -8,6 +8,11 @@ import 'package:permission_handler/permission_handler.dart';
 import '../i18n/l10n_extension.dart';
 import 'logger_service.dart';
 
+/// No se ha podido obtener o recortar una foto.
+class ImagePickException implements Exception {
+  const ImagePickException();
+}
+
 /// Servicio singleton que maneja la selección de imágenes de la cámara o galería,
 /// incluyendo solicitudes de permisos en tiempo de ejecución y recorte cuadrado opcional.
 ///
@@ -21,11 +26,19 @@ class ImagePickerService {
   factory ImagePickerService() => _instance;
   ImagePickerService._internal();
 
+  /// Selector del sistema. Se puede sustituir en las pruebas.
+  @visibleForTesting
+  ImagePicker picker = ImagePicker();
+
+  /// Indica si el recortador funciona en esta plataforma. Solo está disponible en
+  /// Android e iOS; en web y escritorio no debe ofrecerse la acción de recortar.
+  static bool get canCrop => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+
   /// Abre el selector de imágenes para la [source] dada y devuelve el [XFile] seleccionado,
   /// o `null` si el usuario cancela o se deniega un permiso.
   ///
-  /// En plataformas que no son web, el método solicita el permiso necesario en tiempo de ejecución
-  /// antes de abrir el selector. Cuando [cropToSquare] es `true` (por defecto),
+  /// Para la cámara, el método solicita el permiso en tiempo de ejecución antes de
+  /// abrirla; la galería no necesita ninguno. Cuando [cropToSquare] es `true` (por defecto),
   /// la imagen seleccionada se pasa a través de [ImageCropper] con una relación de aspecto bloqueada 1:1.
   ///
   /// [source] De dónde debe provenir la imagen ([ImageSource.camera] o
@@ -36,26 +49,7 @@ class ImagePickerService {
     required ImageSource source,
     bool cropToSquare = true,
   }) async {
-    final ImagePicker picker = ImagePicker();
-
-    if (!kIsWeb) {
-      if (source == ImageSource.camera) {
-        final cameraStatus = await Permission.camera.request();
-        if (!cameraStatus.isGranted) {
-          _logger.warning('Permiso de cámara denegado');
-          return null;
-        }
-      } else if (source == ImageSource.gallery) {
-        var photosStatus = await Permission.photos.status;
-        if (!photosStatus.isGranted && !photosStatus.isLimited) {
-          photosStatus = await Permission.photos.request();
-          if (!photosStatus.isGranted && !photosStatus.isLimited) {
-            _logger.warning('Permiso de galería denegado');
-            return null;
-          }
-        }
-      }
-    }
+    if (!await _hasPermission(source)) return null;
 
     try {
       final XFile? image = await picker.pickImage(
@@ -81,6 +75,106 @@ class ImagePickerService {
     }
   }
 
+  /// Elige las fotos de un ítem, sin recortarlas y con la misma reducción de
+  /// tamaño y calidad que [pickImage]. Desde la galería se pueden elegir varias
+  /// a la vez; desde la cámara se obtiene una.
+  ///
+  /// Devuelve una lista vacía si el usuario cancela. A diferencia de [pickImage],
+  /// lanza [ImagePickException] si la foto no se puede obtener, para que la
+  /// pantalla pueda avisar en lugar de no hacer nada.
+  Future<List<XFile>> pickItemPhotos(ImageSource source) async {
+    try {
+      if (!await _hasPermission(source)) {
+        throw const ImagePickException();
+      }
+      if (source == ImageSource.camera) {
+        final photo = await picker.pickImage(
+          source: source,
+          imageQuality: 85,
+          maxWidth: 1920,
+          maxHeight: 1920,
+        );
+        return [if (photo != null) await _keepOwnCopy(photo)];
+      }
+      final photos = await picker.pickMultiImage(
+        imageQuality: 85,
+        maxWidth: 1920,
+        maxHeight: 1920,
+      );
+      return [for (final photo in photos) await _keepOwnCopy(photo)];
+    } on ImagePickException {
+      rethrow;
+    } on PlatformException catch (e) {
+      // Ya hay un selector abierto: ese entregará la foto.
+      if (e.code == 'already_active') return const [];
+      _logger.error('PlatformException picking item photos', e);
+      throw const ImagePickException();
+    } catch (e) {
+      _logger.error('Error picking item photos', e);
+      throw const ImagePickException();
+    }
+  }
+
+  /// Android deja cada foto reducida como `scaled_<nombre>` en una única carpeta,
+  /// así que otra con el mismo nombre la sobrescribe mientras sigue pendiente de
+  /// guardar. Devuelve una copia en una carpeta propia, con el nombre original.
+  Future<XFile> _keepOwnCopy(XFile photo) async {
+    if (kIsWeb) return photo;
+    final file = File(photo.path);
+    final name = file.uri.pathSegments.last;
+    if (!name.startsWith('scaled_')) return photo;
+    try {
+      final folder = await file.parent.createTemp('item_photo_');
+      final copy = await file.copy('${folder.path}${Platform.pathSeparator}$name');
+      return XFile(copy.path);
+    } catch (e) {
+      _logger.error('Error copying picked photo', e);
+      return photo;
+    }
+  }
+
+  /// Solo la cámara necesita permiso. La galería se abre con el selector del
+  /// sistema, que entrega las fotos elegidas sin acceso a la biblioteca; pedirlo
+  /// mostraba en Android 14+ un selector previo cuya elección no añadía nada.
+  Future<bool> _hasPermission(ImageSource source) async {
+    if (kIsWeb || source != ImageSource.camera) return true;
+    final cameraStatus = await Permission.camera.request();
+    if (cameraStatus.isGranted) return true;
+    _logger.warning('Permiso de cámara denegado');
+    return false;
+  }
+
+  /// Recorta una foto ya elegida con un rectángulo libre, ajustable desde sus
+  /// esquinas y bordes. Devuelve el fichero recortado, o `null` si el usuario
+  /// cancela. Lanza [ImagePickException] si el recortador falla. La foto
+  /// original no se modifica.
+  Future<XFile?> cropImage(String imagePath, {required String title}) async {
+    try {
+      final cropped = await ImageCropper().cropImage(
+        sourcePath: imagePath,
+        uiSettings: [
+          AndroidUiSettings(
+            toolbarTitle: title,
+            toolbarColor: Colors.black,
+            toolbarWidgetColor: Colors.white,
+            backgroundColor: Colors.black,
+            initAspectRatio: CropAspectRatioPreset.original,
+            lockAspectRatio: false,
+            statusBarLight: false,
+            showCropGrid: false,
+            hideBottomControls: false,
+          ),
+          IOSUiSettings(title: title),
+        ],
+      );
+      return cropped == null ? null : XFile(cropped.path);
+    } catch (e) {
+      _logger.error('Error cropping image', e);
+      throw const ImagePickException();
+    }
+  }
+
+  /// Recorte cuadrado obligatorio que se aplica al elegir la foto de perfil.
   Future<File?> _cropImage(String imagePath) async {
     try {
       final croppedFile = await ImageCropper().cropImage(

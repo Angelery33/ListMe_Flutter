@@ -295,6 +295,8 @@
   "homeSettingsSubtitle": "Themen, Schriftarten und Benachrichtigungen",
   "homeInfoSubtitle": "Anwendungsinformationen",
   "imageCrop": "Zuschneiden",
+  "imagePickError": "Das Foto konnte nicht hinzugefügt werden. Erneut versuchen; liegt es in der Cloud, zuerst herunterladen.",
+  "imageCropError": "Das Foto konnte nicht zugeschnitten werden.",
   "imageMarkFavorite": "Als Favorit markieren",
   "imageViewOptions": "Optionen anzeigen",
   "entryImportFromApi": "Aus API importieren",

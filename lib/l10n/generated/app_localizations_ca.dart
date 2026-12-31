@@ -897,6 +897,13 @@ class AppLocalizationsCa extends AppLocalizations {
   String get imageCrop => 'Retallar';
 
   @override
+  String get imagePickError =>
+      'No s\'ha pogut afegir la foto. Torna-ho a provar; si és al núvol, descarrega-la primer.';
+
+  @override
+  String get imageCropError => 'No s\'ha pogut retallar la foto.';
+
+  @override
   String get imageMarkFavorite => 'Marcar com a favorita';
 
   @override

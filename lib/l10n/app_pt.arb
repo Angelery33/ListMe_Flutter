@@ -295,6 +295,8 @@
   "homeSettingsSubtitle": "Temas, fontes e notificacoes",
   "homeInfoSubtitle": "Informacoes da aplicacao",
   "imageCrop": "Recortar",
+  "imagePickError": "Não foi possível adicionar a foto. Tente novamente; se estiver na nuvem, transfira-a primeiro.",
+  "imageCropError": "Não foi possível recortar a foto.",
   "imageMarkFavorite": "Marcar como favorita",
   "imageViewOptions": "Ver opcoes",
   "entryImportFromApi": "Importar da API",

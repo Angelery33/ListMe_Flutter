@@ -898,6 +898,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get imageCrop => 'Zuschneiden';
 
   @override
+  String get imagePickError =>
+      'Das Foto konnte nicht hinzugefügt werden. Erneut versuchen; liegt es in der Cloud, zuerst herunterladen.';
+
+  @override
+  String get imageCropError => 'Das Foto konnte nicht zugeschnitten werden.';
+
+  @override
   String get imageMarkFavorite => 'Als Favorit markieren';
 
   @override

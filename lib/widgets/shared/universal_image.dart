@@ -185,6 +185,8 @@ class UniversalImage extends StatelessWidget {
   /// - En nativo, la URL original se devuelve sin cambios.
   String _proxyUrl(String url) {
     if (!kIsWeb) return url;
+    // Las fotos recién elegidas viven solo en el navegador: ningún proxy las ve.
+    if (url.startsWith('blob:')) return url;
     if (_isFirebaseStorageUrl(url)) return url;
     if (url.contains('images.weserv.nl') || url.contains('angelcantero.store')) return url;
     // Imágenes de MAL: proxy a través del backend propio (weserv.nl no puede acceder a la CDN de MAL)

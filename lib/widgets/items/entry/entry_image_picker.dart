@@ -36,6 +36,14 @@ class EntryImagePicker extends StatelessWidget {
   /// Se llama con el índice de la lista (dentro de [newImages]) de la nueva imagen a eliminar.
   final Function(int) onRemoveNew;
 
+  /// Se llama con el índice combinado cuando el usuario toca una miniatura para
+  /// verla en grande.
+  final Function(int)? onView;
+
+  /// Se llama con el índice (dentro de [newImages]) de la foto a recortar. Si es
+  /// nulo (web y escritorio), no se muestra la acción.
+  final Function(int)? onCropNew;
+
   /// Se llama con el índice combinado cuando el usuario toca una estrella para convertir una imagen
   /// en la favorita.
   final Function(int) onSetFavorite;
@@ -50,6 +58,8 @@ class EntryImagePicker extends StatelessWidget {
     required this.onRemoveExisting,
     required this.onRemoveNew,
     required this.onSetFavorite,
+    this.onCropNew,
+    this.onView,
   });
 
   /// Muestra una hoja inferior modal pidiendo al usuario que elija entre galería y
@@ -126,6 +136,7 @@ class EntryImagePicker extends StatelessWidget {
                       onRemove: () => onRemoveExisting(index),
                       isFavorite: _isFavorite(index),
                       onSetFavorite: () => onSetFavorite(index),
+                      onView: onView == null ? null : () => onView!(index),
                     );
                   }),
 
@@ -137,8 +148,12 @@ class EntryImagePicker extends StatelessWidget {
                       index: index,
                       imagePath: entry.value,
                       onRemove: () => onRemoveNew(entry.key),
+                      onCrop: onCropNew == null
+                          ? null
+                          : () => onCropNew!(entry.key),
                       isFavorite: _isFavorite(index),
                       onSetFavorite: () => onSetFavorite(index),
+                      onView: onView == null ? null : () => onView!(index),
                     );
                   }),
 
@@ -196,6 +211,8 @@ class EntryImagePicker extends StatelessWidget {
     String? remoteImageUrl,
     required VoidCallback onRemove,
     required VoidCallback onSetFavorite,
+    VoidCallback? onCrop,
+    VoidCallback? onView,
     bool isFavorite = false,
   }) {
     return Container(
@@ -203,28 +220,31 @@ class EntryImagePicker extends StatelessWidget {
       margin: const EdgeInsets.only(right: 12),
       child: Stack(
         children: [
-          Container(
-            width: 100,
-            height: 120,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              color: Theme.of(context).colorScheme.surfaceContainerHighest,
-              border: isFavorite
-                  ? Border.all(
-                      color: Theme.of(context).colorScheme.primary,
-                      width: 3,
-                    )
-                  : null,
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: remoteImageUrl?.isNotEmpty == true
-                  ? UniversalImage(
-                      imagePath,
-                      remoteImageUrl: remoteImageUrl,
-                      fit: BoxFit.cover,
-                    )
-                  : UniversalImage(imagePath, fit: BoxFit.cover),
+          GestureDetector(
+            onTap: onView,
+            child: Container(
+              width: 100,
+              height: 120,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                border: isFavorite
+                    ? Border.all(
+                        color: Theme.of(context).colorScheme.primary,
+                        width: 3,
+                      )
+                    : null,
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: remoteImageUrl?.isNotEmpty == true
+                    ? UniversalImage(
+                        imagePath,
+                        remoteImageUrl: remoteImageUrl,
+                        fit: BoxFit.cover,
+                      )
+                    : UniversalImage(imagePath, fit: BoxFit.cover),
+              ),
             ),
           ),
           // Favorite badge
@@ -257,6 +277,30 @@ class EntryImagePicker extends StatelessWidget {
               ),
             ),
           ),
+          // Crop button
+          if (onCrop != null)
+            Positioned(
+              bottom: 4,
+              left: 4,
+              child: Tooltip(
+                message: context.l10n.imageCrop,
+                child: GestureDetector(
+                  onTap: onCrop,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.primaryContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.crop,
+                      color: Theme.of(context).colorScheme.primary,
+                      size: 16,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           // Set as favorite button
           if (!isFavorite)
             Positioned(

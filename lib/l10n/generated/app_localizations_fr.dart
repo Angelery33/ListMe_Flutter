@@ -901,6 +901,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get imageCrop => 'Recadrer';
 
   @override
+  String get imagePickError =>
+      'Impossible d\'ajouter la photo. Réessayez ; si elle est dans le cloud, téléchargez-la d\'abord.';
+
+  @override
+  String get imageCropError => 'Impossible de recadrer la photo.';
+
+  @override
   String get imageMarkFavorite => 'Marquer comme favori';
 
   @override
