@@ -1287,4 +1287,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get linkOpenError => 'No s\'ha pogut obrir l\'enllaç.';
+
+  @override
+  String get searchImportGoogleBooksResults => 'Resultats de Google Books';
 }

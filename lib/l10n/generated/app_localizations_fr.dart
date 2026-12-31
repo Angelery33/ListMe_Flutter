@@ -1295,4 +1295,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get linkOpenError => 'Impossible d\'ouvrir le lien.';
+
+  @override
+  String get searchImportGoogleBooksResults => 'Résultats de Google Books';
 }

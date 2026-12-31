@@ -2563,6 +2563,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No se pudo abrir el enlace.'**
   String get linkOpenError;
+
+  /// No description provided for @searchImportGoogleBooksResults.
+  ///
+  /// In es, this message translates to:
+  /// **'Resultados de Google Books'**
+  String get searchImportGoogleBooksResults;
 }
 
 class _AppLocalizationsDelegate

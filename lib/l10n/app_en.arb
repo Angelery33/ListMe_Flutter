@@ -434,5 +434,7 @@
   "creditsMyAnimeList": "Anime and manga information from MyAnimeList.",
   "creditsMangaDex": "Manga information and covers from MangaDex.",
   "creditsNoEndorsement": "ListMe is not affiliated with or endorsed by these services.",
-  "linkOpenError": "The link could not be opened."
+  "linkOpenError": "The link could not be opened.",
+
+  "searchImportGoogleBooksResults": "Google Books search results"
 }

@@ -434,5 +434,7 @@
   "creditsMyAnimeList": "Informazioni su anime e manga provenienti da MyAnimeList.",
   "creditsMangaDex": "Informazioni e copertine di manga provenienti da MangaDex.",
   "creditsNoEndorsement": "ListMe non è affiliata a questi servizi né approvata da essi.",
-  "linkOpenError": "Impossibile aprire il link."
+  "linkOpenError": "Impossibile aprire il link.",
+
+  "searchImportGoogleBooksResults": "Risultati di Google Books"
 }

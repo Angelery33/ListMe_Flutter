@@ -212,6 +212,10 @@ class ExternalApiService {
             return {
               'source': 'Google Books',
               'remoteId': item['id'],
+              // No se usa `infoLink`: en los libros electrónicos apunta a
+              // Google Play y arrastra la búsqueda del usuario.
+              'googleBooksUrl':
+                  'https://books.google.com/books?id=${Uri.encodeQueryComponent(item['id'] as String)}',
               'name': info['title'] ?? 'Sin título',
               'description': info['description'] ?? '',
               'imagePath': thumbnail?.replaceFirst('http:', 'https:'),
