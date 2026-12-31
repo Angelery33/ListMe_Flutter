@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart';
@@ -45,6 +47,22 @@ void main() {
 
     expect(photos.map((p) => p.path), ['a.jpg', 'b.jpg']);
     expect(permissionCalls, isEmpty);
+  });
+
+  test('una foto pendiente no la pisa otra con el mismo nombre', () async {
+    final cache = Directory.systemTemp.createTempSync('picker_test_');
+    addTearDown(() => cache.deleteSync(recursive: true));
+    final resized = File('${cache.path}/scaled_foto.jpg');
+    service.picker = _FakePicker(() async => [XFile(resized.path)]);
+
+    resized.writeAsStringSync('primera');
+    final first = await service.pickItemPhotos(ImageSource.gallery);
+    resized.writeAsStringSync('segunda');
+    final second = await service.pickItemPhotos(ImageSource.gallery);
+
+    expect(File(first.single.path).readAsStringSync(), 'primera');
+    expect(File(second.single.path).readAsStringSync(), 'segunda');
+    expect(first.single.name, 'scaled_foto.jpg');
   });
 
   test('cancelar la galería no es un error', () async {

@@ -94,13 +94,14 @@ class ImagePickerService {
           maxWidth: 1920,
           maxHeight: 1920,
         );
-        return [if (photo != null) photo];
+        return [if (photo != null) await _keepOwnCopy(photo)];
       }
-      return await picker.pickMultiImage(
+      final photos = await picker.pickMultiImage(
         imageQuality: 85,
         maxWidth: 1920,
         maxHeight: 1920,
       );
+      return [for (final photo in photos) await _keepOwnCopy(photo)];
     } on ImagePickException {
       rethrow;
     } on PlatformException catch (e) {
@@ -111,6 +112,24 @@ class ImagePickerService {
     } catch (e) {
       _logger.error('Error picking item photos', e);
       throw const ImagePickException();
+    }
+  }
+
+  /// Android deja cada foto reducida como `scaled_<nombre>` en una única carpeta,
+  /// así que otra con el mismo nombre la sobrescribe mientras sigue pendiente de
+  /// guardar. Devuelve una copia en una carpeta propia, con el nombre original.
+  Future<XFile> _keepOwnCopy(XFile photo) async {
+    if (kIsWeb) return photo;
+    final file = File(photo.path);
+    final name = file.uri.pathSegments.last;
+    if (!name.startsWith('scaled_')) return photo;
+    try {
+      final folder = await file.parent.createTemp('item_photo_');
+      final copy = await file.copy('${folder.path}${Platform.pathSeparator}$name');
+      return XFile(copy.path);
+    } catch (e) {
+      _logger.error('Error copying picked photo', e);
+      return photo;
     }
   }
 
