@@ -83,6 +83,15 @@ class ActiveItemsSection extends StatelessWidget {
                   color: colorScheme.primary,
                 ),
               ),
+              const SizedBox(width: 8),
+              Text(
+                '${items.length}',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: responsive.sectionHeaderFontSize,
+                  color: colorScheme.primary.withValues(alpha: 0.6),
+                ),
+              ),
             ],
           ),
         ),

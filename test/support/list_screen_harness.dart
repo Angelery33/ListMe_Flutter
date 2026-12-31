@@ -23,8 +23,21 @@ const testList =
     ListModel(id: 7, name: 'Pruebas', gradeable: true, canEdit: false);
 
 class _FakeItemsRepository implements ItemsRepository {
+  _FakeItemsRepository(this.items);
+
+  final List<ItemModel> items;
+
   @override
-  Future<List<ItemModel>> getAllItems({int? libraryId}) async => List.of(_items);
+  Future<List<ItemModel>> getAllItems({int? libraryId}) async => List.of(items);
+
+  @override
+  Future<ItemModel> createItem(ItemModel item) async => item;
+
+  @override
+  Future<ItemModel> updateItem(int id, ItemModel item) async => item;
+
+  @override
+  Future<void> deleteItem(int id) async {}
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -43,14 +56,15 @@ class _FakeListsProvider extends ChangeNotifier implements ListsProvider {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-ItemsProvider newItemsProvider() =>
-    ItemsProvider(_FakeItemsRepository(), _FakeAttributesRepository());
+ItemsProvider newItemsProvider([List<ItemModel> items = _items]) =>
+    ItemsProvider(_FakeItemsRepository(items), _FakeAttributesRepository());
 
 /// Abre [ListScreen] con [items] y un tamaño de ventana de [size].
 Future<void> pumpListScreen(
   WidgetTester tester,
   ItemsProvider items, {
   Size size = const Size(400, 900),
+  ListModel list = testList,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -65,11 +79,11 @@ Future<void> pumpListScreen(
         ChangeNotifierProvider(create: (_) => ResponsiveProvider()),
         ChangeNotifierProvider(create: (_) => SidebarProvider()),
       ],
-      child: const MaterialApp(
-        locale: Locale('es'),
+      child: MaterialApp(
+        locale: const Locale('es'),
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: ListScreen(listId: 7, listName: 'Pruebas', list: testList),
+        home: ListScreen(listId: 7, listName: 'Pruebas', list: list),
       ),
     ),
   );

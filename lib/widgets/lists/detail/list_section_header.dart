@@ -11,6 +11,9 @@ class ListSectionHeader extends StatelessWidget {
   /// El título de la sección mostrado en mayúsculas (ej. "COMPLETADO", "PENDIENTE").
   final String title;
 
+  /// Número de elementos que muestra la sección, también cuando está plegada.
+  final int count;
+
   /// Indica si el cuerpo de la sección está actualmente colapsado (oculto).
   /// Controla qué icono se muestra (agregar vs. eliminar).
   final bool isCollapsed;
@@ -25,6 +28,7 @@ class ListSectionHeader extends StatelessWidget {
   const ListSectionHeader({
     super.key,
     required this.title,
+    required this.count,
     required this.isCollapsed,
     required this.onTap,
     this.totalPrice,
@@ -59,14 +63,29 @@ class ListSectionHeader extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title.toUpperCase(),
-                    style: TextStyle(
-                      color: colorScheme.primary,
-                      fontWeight: FontWeight.w900,
-                      fontSize: responsive.sectionHeaderFontSize,
-                      letterSpacing: 1.5,
-                    ),
+                  Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          title.toUpperCase(),
+                          style: TextStyle(
+                            color: colorScheme.primary,
+                            fontWeight: FontWeight.w900,
+                            fontSize: responsive.sectionHeaderFontSize,
+                            letterSpacing: 1.5,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        '$count',
+                        style: TextStyle(
+                          color: colorScheme.primary.withValues(alpha: 0.6),
+                          fontWeight: FontWeight.bold,
+                          fontSize: responsive.sectionHeaderFontSize,
+                        ),
+                      ),
+                    ],
                   ),
                   if (totalPrice != null && totalPrice! > 0)
                     Text(

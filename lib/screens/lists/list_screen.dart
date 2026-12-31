@@ -373,6 +373,7 @@ class _ListScreenState extends State<ListScreen> {
       widgets.add(
         ListSectionHeader(
           title: groupLabelFor(context, groupTitle),
+          count: items.length,
           isCollapsed: isCollapsed,
           totalPrice: _currentList.supportsPrice ? groupPrice : null,
           onTap: () {
@@ -416,13 +417,27 @@ class _ListScreenState extends State<ListScreen> {
         widgets.add(
           Padding(
             padding: const EdgeInsets.only(left: 4, top: 12, bottom: 6),
-            child: Text(
-              genre.toUpperCase(),
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                fontWeight: FontWeight.bold,
-                letterSpacing: 1.4,
-                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.75),
-              ),
+            child: Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    genre.toUpperCase(),
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.4,
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.75),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '${genreItems.length}',
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+                  ),
+                ),
+              ],
             ),
           ),
         );
