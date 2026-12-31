@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/utils/external_link.dart';
 import '../../../widgets/shared/universal_image.dart';
 
 /// Tarjeta de resultado de búsqueda externa que muestra portada, título, calificación,
@@ -33,6 +34,7 @@ class SearchResultCard extends StatelessWidget {
     final description = item['description'] ?? '';
     final status = item['status'];
     final source = item['source'] ?? 'Unknown';
+    final googleBooksUrl = item['googleBooksUrl'] as String?;
 
     String? secondaryInfo;
     if (author != null && (author as String).isNotEmpty) {
@@ -145,8 +147,14 @@ class SearchResultCard extends StatelessWidget {
                       spacing: 6,
                       runSpacing: 4,
                       children: [
-                        _buildTag(source, colorScheme.primaryContainer,
-                            colorScheme.onPrimaryContainer, tagSize),
+                        // En los resultados de Google Books, la etiqueta de la
+                        // fuente es el enlace al libro.
+                        if (googleBooksUrl != null)
+                          _buildGoogleBooksLink(context, googleBooksUrl,
+                              source, colorScheme, tagSize)
+                        else
+                          _buildTag(source, colorScheme.primaryContainer,
+                              colorScheme.onPrimaryContainer, tagSize),
                         if (year != null && (year as String).isNotEmpty && secondaryInfo != year)
                           _buildTag(year, colorScheme.secondaryContainer,
                               colorScheme.onSecondaryContainer, tagSize),
@@ -178,6 +186,43 @@ class SearchResultCard extends StatelessWidget {
                   ],
                 ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Etiqueta pulsable que abre el libro en Google Books sin seleccionarlo.
+  Widget _buildGoogleBooksLink(BuildContext context, String url, String source,
+      ColorScheme colorScheme, double fontSize) {
+    final label =
+        source == 'Manga (Tomos)' ? 'Tomos · Google Books' : 'Google Books';
+    return Semantics(
+      link: true,
+      child: InkWell(
+        onTap: () => openExternalLink(context, url),
+        borderRadius: BorderRadius.circular(4),
+        child: Container(
+          // Con el borde de 1 px ocupa lo mismo que el resto de etiquetas.
+          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+          decoration: BoxDecoration(
+            border: Border.all(color: colorScheme.primary),
+            borderRadius: BorderRadius.circular(4),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: fontSize,
+                  fontWeight: FontWeight.bold,
+                  color: colorScheme.primary,
+                ),
+              ),
+              const SizedBox(width: 3),
+              Icon(Icons.open_in_new, size: fontSize, color: colorScheme.primary),
             ],
           ),
         ),

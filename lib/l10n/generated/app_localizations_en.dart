@@ -1248,4 +1248,37 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get itemImageUploadFailed =>
       'The item was saved, but a photo could not be uploaded.';
+
+  @override
+  String get settingsAboutSection => 'About';
+
+  @override
+  String get settingsAboutCredits => 'Information and credits';
+
+  @override
+  String get creditsTitle => 'Credits and data sources';
+
+  @override
+  String get creditsTmdb => 'Movie and TV data and images:';
+
+  @override
+  String get creditsGoogleBooks =>
+      'Book, comic and manga volume search with Google Books.';
+
+  @override
+  String get creditsMyAnimeList =>
+      'Anime and manga information from MyAnimeList.';
+
+  @override
+  String get creditsMangaDex => 'Manga information and covers from MangaDex.';
+
+  @override
+  String get creditsNoEndorsement =>
+      'ListMe is not affiliated with or endorsed by these services.';
+
+  @override
+  String get linkOpenError => 'The link could not be opened.';
+
+  @override
+  String get searchImportGoogleBooksResults => 'Google Books search results';
 }

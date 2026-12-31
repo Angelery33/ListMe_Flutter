@@ -50,6 +50,8 @@ class SettingsScreen extends StatelessWidget {
                 const SizedBox(height: 24),
                 _ListsSection(settings: settings, theme: theme),
                 const SizedBox(height: 24),
+                const _AboutSection(),
+                const SizedBox(height: 24),
                 _AccountSection(),
                 const SizedBox(height: 40),
                 _VersionFooter(theme: theme),
@@ -418,6 +420,27 @@ class _ApiKeysSectionState extends State<_ApiKeysSection> {
               child: const Text('Guardar'),
             ),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Sección con los accesos a la información de la aplicación.
+class _AboutSection extends StatelessWidget {
+  const _AboutSection();
+
+  @override
+  Widget build(BuildContext context) {
+    return _Section(
+      title: context.l10n.settingsAboutSection,
+      children: [
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.info_outline),
+          title: Text(context.l10n.settingsAboutCredits),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.pushNamed(context, AppRoutes.info),
         ),
       ],
     );

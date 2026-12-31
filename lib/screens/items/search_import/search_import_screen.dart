@@ -6,6 +6,7 @@ import '../../../core/i18n/l10n_extension.dart';
 import '../../../core/services/external_api_service.dart';
 import '../../../providers/settings/settings_provider.dart';
 import '../../../widgets/shared/custom_gradient_app_bar.dart';
+import '../../../widgets/items/search/google_books_attribution.dart';
 import '../../../widgets/items/search/search_result_card.dart';
 
 /// Pantalla que permite al usuario buscar en APIs externas e importar metadatos en
@@ -411,7 +412,9 @@ class _SearchImportScreenState extends State<SearchImportScreen> {
             )
           else if (_results.isEmpty)
             Expanded(child: Center(child: Text(context.l10n.searchImportNoResults)))
-          else
+          else ...[
+            if (_results.any((r) => r['googleBooksUrl'] != null))
+              const GoogleBooksAttribution(),
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) {
@@ -466,6 +469,7 @@ class _SearchImportScreenState extends State<SearchImportScreen> {
                 },
               ),
             ),
+          ],
         ],
       ),
     );

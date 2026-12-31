@@ -1256,4 +1256,38 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get itemImageUploadFailed =>
       'L\'element s\'ha desat, però alguna foto no s\'ha pogut pujar.';
+
+  @override
+  String get settingsAboutSection => 'Quant a';
+
+  @override
+  String get settingsAboutCredits => 'Informació i crèdits';
+
+  @override
+  String get creditsTitle => 'Crèdits i fonts de dades';
+
+  @override
+  String get creditsTmdb => 'Dades i imatges de pel·lícules i sèries:';
+
+  @override
+  String get creditsGoogleBooks =>
+      'Cerca de llibres, còmics i toms de manga amb Google Books.';
+
+  @override
+  String get creditsMyAnimeList =>
+      'Informació d\'anime i manga procedent de MyAnimeList.';
+
+  @override
+  String get creditsMangaDex =>
+      'Informació i portades de manga procedents de MangaDex.';
+
+  @override
+  String get creditsNoEndorsement =>
+      'ListMe no està afiliada a aquests serveis ni compta amb el seu suport.';
+
+  @override
+  String get linkOpenError => 'No s\'ha pogut obrir l\'enllaç.';
+
+  @override
+  String get searchImportGoogleBooksResults => 'Resultats de Google Books';
 }

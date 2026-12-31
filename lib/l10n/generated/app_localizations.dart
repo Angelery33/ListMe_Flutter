@@ -2509,6 +2509,66 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'El ítem se guardó, pero alguna foto no se pudo subir.'**
   String get itemImageUploadFailed;
+
+  /// No description provided for @settingsAboutSection.
+  ///
+  /// In es, this message translates to:
+  /// **'Acerca de'**
+  String get settingsAboutSection;
+
+  /// No description provided for @settingsAboutCredits.
+  ///
+  /// In es, this message translates to:
+  /// **'Información y créditos'**
+  String get settingsAboutCredits;
+
+  /// No description provided for @creditsTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Créditos y fuentes de datos'**
+  String get creditsTitle;
+
+  /// No description provided for @creditsTmdb.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos e imágenes de películas y series:'**
+  String get creditsTmdb;
+
+  /// No description provided for @creditsGoogleBooks.
+  ///
+  /// In es, this message translates to:
+  /// **'Búsqueda de libros, cómics y tomos de manga con Google Books.'**
+  String get creditsGoogleBooks;
+
+  /// No description provided for @creditsMyAnimeList.
+  ///
+  /// In es, this message translates to:
+  /// **'Información de anime y manga procedente de MyAnimeList.'**
+  String get creditsMyAnimeList;
+
+  /// No description provided for @creditsMangaDex.
+  ///
+  /// In es, this message translates to:
+  /// **'Información y portadas de manga procedentes de MangaDex.'**
+  String get creditsMangaDex;
+
+  /// No description provided for @creditsNoEndorsement.
+  ///
+  /// In es, this message translates to:
+  /// **'ListMe no está afiliada a estos servicios ni cuenta con su respaldo.'**
+  String get creditsNoEndorsement;
+
+  /// No description provided for @linkOpenError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir el enlace.'**
+  String get linkOpenError;
+
+  /// No description provided for @searchImportGoogleBooksResults.
+  ///
+  /// In es, this message translates to:
+  /// **'Resultados de Google Books'**
+  String get searchImportGoogleBooksResults;
 }
 
 class _AppLocalizationsDelegate

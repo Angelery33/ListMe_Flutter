@@ -424,5 +424,17 @@
 
   "listOwnerYou": "Deine",
   "listOwnerCollaborator": "Mitarbeiter",
-  "itemImageUploadFailed": "Der Eintrag wurde gespeichert, aber ein Foto konnte nicht hochgeladen werden."
+  "itemImageUploadFailed": "Der Eintrag wurde gespeichert, aber ein Foto konnte nicht hochgeladen werden.",
+
+  "settingsAboutSection": "Über",
+  "settingsAboutCredits": "Infos und Danksagungen",
+  "creditsTitle": "Danksagungen und Datenquellen",
+  "creditsTmdb": "Daten und Bilder zu Filmen und Serien:",
+  "creditsGoogleBooks": "Suche nach Büchern, Comics und Manga-Bänden mit Google Books.",
+  "creditsMyAnimeList": "Anime- und Manga-Informationen von MyAnimeList.",
+  "creditsMangaDex": "Manga-Informationen und Cover von MangaDex.",
+  "creditsNoEndorsement": "ListMe ist mit diesen Diensten nicht verbunden und wird nicht von ihnen unterstützt.",
+  "linkOpenError": "Der Link konnte nicht geöffnet werden.",
+
+  "searchImportGoogleBooksResults": "Ergebnisse von Google Books"
 }

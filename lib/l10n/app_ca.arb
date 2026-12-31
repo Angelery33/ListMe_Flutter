@@ -424,5 +424,17 @@
 
   "listOwnerYou": "Teva",
   "listOwnerCollaborator": "Col·laborador",
-  "itemImageUploadFailed": "L'element s'ha desat, però alguna foto no s'ha pogut pujar."
+  "itemImageUploadFailed": "L'element s'ha desat, però alguna foto no s'ha pogut pujar.",
+
+  "settingsAboutSection": "Quant a",
+  "settingsAboutCredits": "Informació i crèdits",
+  "creditsTitle": "Crèdits i fonts de dades",
+  "creditsTmdb": "Dades i imatges de pel·lícules i sèries:",
+  "creditsGoogleBooks": "Cerca de llibres, còmics i toms de manga amb Google Books.",
+  "creditsMyAnimeList": "Informació d'anime i manga procedent de MyAnimeList.",
+  "creditsMangaDex": "Informació i portades de manga procedents de MangaDex.",
+  "creditsNoEndorsement": "ListMe no està afiliada a aquests serveis ni compta amb el seu suport.",
+  "linkOpenError": "No s'ha pogut obrir l'enllaç.",
+
+  "searchImportGoogleBooksResults": "Resultats de Google Books"
 }
