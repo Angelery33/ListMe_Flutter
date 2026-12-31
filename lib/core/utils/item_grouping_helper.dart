@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import '../i18n/l10n_extension.dart';
 import '../../data/items/item_model.dart';
@@ -112,7 +113,7 @@ class ItemGroupingHelper {
     }).toList();
 
     // 2. Ordenación
-    _sortItems(filtered, sortOption);
+    sortItems(filtered, sortOption);
 
     // 3. Agrupación
     Map<String, List<ItemModel>> grouped = {};
@@ -129,7 +130,11 @@ class ItemGroupingHelper {
         _groupByGenre(filtered, grouped);
       } else if (list.genreLayoutMode == 2) {
         // Agrupado sin cabeceras: un único grupo pero ordenado por género
-        filtered.sort((a, b) => (a.genre ?? '').compareTo(b.genre ?? ''));
+        // Ordenación estable: dentro de cada género se conserva [sortOption].
+        mergeSort<ItemModel>(
+          filtered,
+          compare: (a, b) => (a.genre ?? '').compareTo(b.genre ?? ''),
+        );
         grouped['Todos'] = filtered;
       } else {
         grouped['Todos'] = filtered;
@@ -154,27 +159,20 @@ class ItemGroupingHelper {
     return grouped;
   }
 
-  static void _sortItems(List<ItemModel> items, SortOption option) {
-    switch (option) {
-      case SortOption.nameAsc:
-        items.sort((a, b) => a.name.compareTo(b.name));
-        break;
-      case SortOption.nameDesc:
-        items.sort((a, b) => b.name.compareTo(a.name));
-        break;
-      case SortOption.scoreHighLow:
-        items.sort((a, b) => (b.score ?? 0).compareTo(a.score ?? 0));
-        break;
-      case SortOption.scoreLowHigh:
-        items.sort((a, b) => (a.score ?? 0).compareTo(b.score ?? 0));
-        break;
-      case SortOption.dateNewest:
-        items.sort((a, b) => (b.date ?? 0).compareTo(a.date ?? 0));
-        break;
-      case SortOption.dateOldest:
-        items.sort((a, b) => (a.date ?? 0).compareTo(b.date ?? 0));
-        break;
-    }
+  /// Ordena [items] en el sitio según [option]. Los empates conservan el orden
+  /// en que llegan.
+  static void sortItems(List<ItemModel> items, SortOption option) {
+    final Comparator<ItemModel> compare = switch (option) {
+      SortOption.nameAsc => (a, b) => a.name.compareTo(b.name),
+      SortOption.nameDesc => (a, b) => b.name.compareTo(a.name),
+      SortOption.scoreHighLow => (a, b) =>
+          (b.score ?? 0).compareTo(a.score ?? 0),
+      SortOption.scoreLowHigh => (a, b) =>
+          (a.score ?? 0).compareTo(b.score ?? 0),
+      SortOption.dateNewest => (a, b) => (b.date ?? 0).compareTo(a.date ?? 0),
+      SortOption.dateOldest => (a, b) => (a.date ?? 0).compareTo(b.date ?? 0),
+    };
+    mergeSort<ItemModel>(items, compare: compare);
   }
 
   static const _statusToGroupKey = {

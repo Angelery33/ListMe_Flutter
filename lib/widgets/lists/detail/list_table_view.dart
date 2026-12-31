@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../core/i18n/l10n_extension.dart';
+import '../../../core/utils/item_grouping_helper.dart';
 import '../../../data/items/item_model.dart';
 import '../../../data/lists/list_model.dart';
 import '../../../providers/items/items_provider.dart';
@@ -38,10 +40,15 @@ class ListTableView extends StatefulWidget {
   /// internamente para que la lista principal no necesite estar ordenada.
   final List<ItemModel> items;
 
+  /// Orden elegido en la lista; la tabla arranca con él hasta que se toca una
+  /// cabecera.
+  final SortOption sortOption;
+
   const ListTableView({
     super.key,
     required this.list,
     required this.items,
+    required this.sortOption,
   });
 
   @override
@@ -68,7 +75,7 @@ class _ListTableViewState extends State<ListTableView> {
   @override
   void initState() {
     super.initState();
-    _rows = List.of(widget.items);
+    _applySortOption();
     if (widget.list.thematic && widget.list.id != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _loadGenres());
     }
@@ -86,10 +93,33 @@ class _ListTableViewState extends State<ListTableView> {
   @override
   void didUpdateWidget(ListTableView old) {
     super.didUpdateWidget(old);
-    if (old.items != widget.items) {
-      _rows = List.of(widget.items);
-      if (_sortCol != null) _doSort();
+    if (old.sortOption != widget.sortOption) {
+      _applySortOption();
+    } else if (old.items != widget.items) {
+      _resetRows();
     }
+  }
+
+  /// Marca la cabecera que corresponde a [ListTableView.sortOption] y reordena.
+  /// La fecha no tiene columna, así que no marca ninguna.
+  void _applySortOption() {
+    final (column, ascending) = switch (widget.sortOption) {
+      SortOption.scoreHighLow => (_Col.score, false),
+      SortOption.scoreLowHigh => (_Col.score, true),
+      SortOption.nameAsc => (_Col.name, true),
+      SortOption.nameDesc => (_Col.name, false),
+      SortOption.dateNewest || SortOption.dateOldest => (null, true),
+    };
+    _sortCol = column;
+    _sortAsc = ascending;
+    _resetRows();
+  }
+
+  /// Copia los elementos recibidos y les aplica la ordenación activa.
+  void _resetRows() {
+    _rows = List.of(widget.items);
+    ItemGroupingHelper.sortItems(_rows, widget.sortOption);
+    if (_sortCol != null) _doSort();
   }
 
   /// Crea la lista de definiciones de columnas visibles basadas en los indicadores de la biblioteca.
@@ -124,7 +154,7 @@ class _ListTableViewState extends State<ListTableView> {
 
   /// Ordena [_rows] en el lugar según [_sortCol] y [_sortAsc].
   void _doSort() {
-    _rows.sort((a, b) {
+    mergeSort<ItemModel>(_rows, compare: (a, b) {
       int cmp;
       switch (_sortCol) {
         case _Col.name:

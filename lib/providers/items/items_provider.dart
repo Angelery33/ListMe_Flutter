@@ -42,8 +42,11 @@ class ItemsProvider extends ChangeNotifier {
   /// Filtro de género activo, o `null` cuando no hay ninguno activo.
   String? _filterGenre;
 
+  /// Orden con el que se abre cualquier lista.
+  static const SortOption defaultSortOption = SortOption.scoreHighLow;
+
   /// Orden de clasificación aplicado actualmente a la lista de elementos.
-  SortOption _sortOption = SortOption.scoreHighLow;
+  SortOption _sortOption = defaultSortOption;
 
   // Estado actual
 
