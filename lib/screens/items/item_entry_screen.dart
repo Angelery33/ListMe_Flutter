@@ -11,6 +11,7 @@ import '../../data/attributes/attribute_item_model.dart';
 import '../../data/attributes/attribute_type_model.dart';
 import '../../providers/items/items_provider.dart';
 import '../../providers/lists/lists_provider.dart';
+import '../../widgets/items/detail/full_screen_image_viewer.dart';
 import '../../widgets/items/entry/entry_image_picker.dart';
 import '../../widgets/items/entry/entry_main_info_section.dart';
 import '../../widgets/items/entry/entry_status_progress_section.dart';
@@ -346,6 +347,45 @@ class _ItemEntryScreenState extends State<ItemEntryScreen> {
       _newImages[current] = cropped.path;
       _newImageFiles[current] = cropped;
     });
+  }
+
+  /// Muestra en grande, con zoom, las fotos del formulario (guardadas y
+  /// pendientes) empezando por la posición combinada [index].
+  void _viewImage(int index) {
+    final images = [
+      for (final img in _existingImages)
+        ViewerImageData(
+          path: img.imageUri ?? '',
+          remoteUrl: img.remoteImageUrl,
+        ),
+      for (final path in _newImages) ViewerImageData(path: path),
+    ];
+    if (index < 0 || index >= images.length) return;
+
+    if (MediaQuery.of(context).size.width > 840) {
+      showDialog(
+        context: context,
+        builder: (ctx) => Dialog(
+          child: SizedBox(
+            width: 595,
+            height: 842,
+            child: FullScreenImageViewer(
+              images: images,
+              initialIndex: index,
+              onDismiss: () => Navigator.pop(ctx),
+            ),
+          ),
+        ),
+      );
+    } else {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) =>
+              FullScreenImageViewer(images: images, initialIndex: index),
+        ),
+      );
+    }
   }
 
   /// Abre [SearchImportScreen] para la categoría de la lista actual y rellena los
@@ -791,6 +831,7 @@ class _ItemEntryScreenState extends State<ItemEntryScreen> {
                 newImages: _newImages,
                 favoriteIndex: _favoriteImageIndex,
                 onPickImage: _pickImage,
+                onView: _viewImage,
                 onCropNew: ImagePickerService.canCrop ? _cropNewImage : null,
                 onRemoveExisting: (idx) {
                   setState(() {
