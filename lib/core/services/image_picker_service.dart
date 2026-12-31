@@ -85,22 +85,44 @@ class ImagePickerService {
     }
   }
 
-  /// Recorta una foto ya elegida. Devuelve el fichero recortado, o `null` si el
-  /// usuario cancela o el recortador falla; en ambos casos la foto original se conserva.
+  /// Recorta una foto ya elegida con un rectángulo libre, ajustable desde sus
+  /// esquinas y bordes. Devuelve el fichero recortado, o `null` si el usuario
+  /// cancela o el recortador falla; en ambos casos la foto original se conserva.
   Future<XFile?> cropImage(String imagePath, {required String title}) async {
-    final File? cropped = await _cropImage(imagePath, title: title);
-    if (cropped == null || cropped.path == imagePath) return null;
-    return XFile(cropped.path);
+    try {
+      final cropped = await ImageCropper().cropImage(
+        sourcePath: imagePath,
+        uiSettings: [
+          AndroidUiSettings(
+            toolbarTitle: title,
+            toolbarColor: Colors.black,
+            toolbarWidgetColor: Colors.white,
+            backgroundColor: Colors.black,
+            initAspectRatio: CropAspectRatioPreset.original,
+            lockAspectRatio: false,
+            statusBarLight: false,
+            showCropGrid: false,
+            hideBottomControls: false,
+          ),
+          IOSUiSettings(title: title),
+        ],
+      );
+      return cropped == null ? null : XFile(cropped.path);
+    } catch (e) {
+      _logger.error('Error cropping image', e);
+      return null;
+    }
   }
 
-  Future<File?> _cropImage(String imagePath, {String title = 'Recortar'}) async {
+  /// Recorte cuadrado obligatorio que se aplica al elegir la foto de perfil.
+  Future<File?> _cropImage(String imagePath) async {
     try {
       final croppedFile = await ImageCropper().cropImage(
         sourcePath: imagePath,
         aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
         uiSettings: [
           AndroidUiSettings(
-            toolbarTitle: title,
+            toolbarTitle: 'Recortar',
             toolbarColor: Colors.black,
             toolbarWidgetColor: Colors.white,
             backgroundColor: Colors.black,
@@ -111,7 +133,7 @@ class ImagePickerService {
             hideBottomControls: false,
           ),
           IOSUiSettings(
-            title: title,
+            title: 'Recortar',
             aspectRatioLockEnabled: true,
             resetAspectRatioEnabled: false,
           ),
