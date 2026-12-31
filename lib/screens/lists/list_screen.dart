@@ -89,10 +89,12 @@ class _ListScreenState extends State<ListScreen> {
   String? _lastFilterGenre;
   String? _lastSearchQuery;
   dynamic _lastSortOption;
+  ListModel? _lastList;
 
   /// Recalcula groupedItems y totales solo si algún input ha cambiado.
   void _recalculateIfNeeded(ItemsProvider p) {
     if (identical(_lastItems, p.items) &&
+        identical(_lastList, _currentList) &&
         _lastFilterGenre == p.filterGenre &&
         _lastSearchQuery == p.searchQuery &&
         _lastSortOption == p.sortOption) return;
@@ -101,6 +103,7 @@ class _ListScreenState extends State<ListScreen> {
     _lastFilterGenre = p.filterGenre;
     _lastSearchQuery = p.searchQuery;
     _lastSortOption = p.sortOption;
+    _lastList = _currentList;
 
     _groupedItems = ItemGroupingHelper.groupItems(
       items: p.items,
@@ -111,6 +114,7 @@ class _ListScreenState extends State<ListScreen> {
       isSearching: p.searchQuery.isNotEmpty,
     );
     _activeItems = p.items.where((i) => i.current).toList();
+    ItemGroupingHelper.sortItems(_activeItems, p.sortOption);
     _totalAcquired = ItemGroupingHelper.calculateTotal(
       p.items.where((i) => !i.wishlist).toList(),
     );
@@ -143,7 +147,9 @@ class _ListScreenState extends State<ListScreen> {
   /// Carga los elementos de la fuente adecuada basándose en los argumentos del widget.
   void _loadItems() {
     final itemsProvider = context.read<ItemsProvider>();
-    // Reiniciar estado de búsqueda cada vez que se abre una lista.
+    // Reiniciar búsqueda y orden cada vez que se abre una lista. El proveedor
+    // es compartido y conservaría los de la anterior.
+    itemsProvider.setSortOption(ItemsProvider.defaultSortOption);
     itemsProvider.setSearchQuery('');
     _searchController.clear();
     setState(() => _isSearchVisible = false);
@@ -163,6 +169,13 @@ class _ListScreenState extends State<ListScreen> {
   /// Envía el texto de búsqueda actual al [ItemsProvider] para que los resultados se filtren.
   void _onSearchChanged() {
     context.read<ItemsProvider>().setSearchQuery(_searchController.text);
+  }
+
+  /// Muestra u oculta el buscador. Al cerrarlo se borra lo buscado para que la
+  /// lista deje de estar filtrada.
+  void _toggleSearch() {
+    if (_isSearchVisible) _searchController.clear();
+    setState(() => _isSearchVisible = !_isSearchVisible);
   }
 
   @override
@@ -193,8 +206,7 @@ class _ListScreenState extends State<ListScreen> {
         onSettingsPressed: () => _navigateToListConfig(),
         onMenuSelected: _handleMenuSelection,
         onSharePressed: () => _showShareDialog(),
-        onSearchToggle: () =>
-            setState(() => _isSearchVisible = !_isSearchVisible),
+        onSearchToggle: _toggleSearch,
         isSearchVisible: _isSearchVisible,
         onEditPressed: () => _showEditListDialog(),
         onSyncPressed: () => _showSyncDialog(),
@@ -241,6 +253,7 @@ class _ListScreenState extends State<ListScreen> {
           ? ListTableView(
               list: _currentList,
               items: itemsProvider.items,
+              sortOption: itemsProvider.sortOption,
             )
           : Column(
         children: [
