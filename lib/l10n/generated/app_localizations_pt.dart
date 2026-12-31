@@ -896,6 +896,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get imageCrop => 'Recortar';
 
   @override
+  String get imagePickError =>
+      'Não foi possível adicionar a foto. Tente novamente; se estiver na nuvem, transfira-a primeiro.';
+
+  @override
+  String get imageCropError => 'Não foi possível recortar a foto.';
+
+  @override
   String get imageMarkFavorite => 'Marcar como favorita';
 
   @override

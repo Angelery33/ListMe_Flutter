@@ -1838,6 +1838,18 @@ abstract class AppLocalizations {
   /// **'Recortar'**
   String get imageCrop;
 
+  /// No description provided for @imagePickError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo añadir la foto. Vuelve a intentarlo; si está en la nube, descárgala primero.'**
+  String get imagePickError;
+
+  /// No description provided for @imageCropError.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo recortar la foto.'**
+  String get imageCropError;
+
   /// No description provided for @imageMarkFavorite.
   ///
   /// In es, this message translates to:

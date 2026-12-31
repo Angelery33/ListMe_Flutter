@@ -898,6 +898,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get imageCrop => 'Ritaglia';
 
   @override
+  String get imagePickError =>
+      'Impossibile aggiungere la foto. Riprova; se è nel cloud, scaricala prima.';
+
+  @override
+  String get imageCropError => 'Impossibile ritagliare la foto.';
+
+  @override
   String get imageMarkFavorite => 'Segna come preferita';
 
   @override

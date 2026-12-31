@@ -295,6 +295,8 @@
   "homeSettingsSubtitle": "Themes, fonts and notifications",
   "homeInfoSubtitle": "Application information",
   "imageCrop": "Crop",
+  "imagePickError": "The photo could not be added. Try again; if it is stored in the cloud, download it first.",
+  "imageCropError": "The photo could not be cropped.",
   "imageMarkFavorite": "Mark as favorite",
   "imageViewOptions": "View options",
   "entryImportFromApi": "Import from API",

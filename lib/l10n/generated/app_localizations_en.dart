@@ -889,6 +889,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imageCrop => 'Crop';
 
   @override
+  String get imagePickError =>
+      'The photo could not be added. Try again; if it is stored in the cloud, download it first.';
+
+  @override
+  String get imageCropError => 'The photo could not be cropped.';
+
+  @override
   String get imageMarkFavorite => 'Mark as favorite';
 
   @override

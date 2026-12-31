@@ -295,6 +295,8 @@
   "homeSettingsSubtitle": "Temi, font e notifiche",
   "homeInfoSubtitle": "Informazioni sull'applicazione",
   "imageCrop": "Ritaglia",
+  "imagePickError": "Impossibile aggiungere la foto. Riprova; se è nel cloud, scaricala prima.",
+  "imageCropError": "Impossibile ritagliare la foto.",
   "imageMarkFavorite": "Segna come preferita",
   "imageViewOptions": "Vedi opzioni",
   "entryImportFromApi": "Importa da API",

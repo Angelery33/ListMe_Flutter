@@ -313,32 +313,45 @@ class _ItemEntryScreenState extends State<ItemEntryScreen> {
   /// `'gallery'`) y añade las fotos elegidas a la cola de carga pendiente. Desde
   /// la galería se pueden elegir varias a la vez.
   Future<void> _pickImage(String source) async {
-    final List<XFile> images;
-    if (source == 'camera') {
-      final photo = await _imagePicker.pickImage(
-        source: ImageSource.camera,
-        cropToSquare: false,
+    final camera = source == 'camera';
+    try {
+      final images = await _imagePicker.pickItemPhotos(
+        camera ? ImageSource.camera : ImageSource.gallery,
       );
-      images = [if (photo != null) photo];
-    } else {
-      images = await _imagePicker.pickGalleryImages();
-    }
-    if (images.isNotEmpty && mounted) {
+      if (images.isEmpty || !mounted) return;
       setState(() {
         _newImages.addAll(images.map((image) => image.path));
         _newImageFiles.addAll(images);
       });
+    } on ImagePickException {
+      if (!mounted) return;
+      _showMessage(
+        camera ? context.l10n.imageCameraError : context.l10n.imagePickError,
+      );
     }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
   /// Recorta la foto nueva [index] y la sustituye en la misma posición, de modo
   /// que se conservan el orden y la portada elegida.
   Future<void> _cropNewImage(int index) async {
     final path = _newImages[index];
-    final cropped = await _imagePicker.cropImage(
-      path,
-      title: context.l10n.imageCrop,
-    );
+    XFile? result;
+    try {
+      result = await _imagePicker.cropImage(
+        path,
+        title: context.l10n.imageCrop,
+      );
+    } on ImagePickException {
+      if (mounted) _showMessage(context.l10n.imageCropError);
+      return;
+    }
+    final cropped = result;
     if (cropped == null || !mounted) return;
     // La lista pudo cambiar mientras el recortador estaba abierto.
     final current = _newImages.indexOf(path);

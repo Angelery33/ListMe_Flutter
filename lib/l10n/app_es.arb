@@ -317,6 +317,8 @@
   "homeInfoSubtitle": "Información de la aplicación",
 
   "imageCrop": "Recortar",
+  "imagePickError": "No se pudo añadir la foto. Vuelve a intentarlo; si está en la nube, descárgala primero.",
+  "imageCropError": "No se pudo recortar la foto.",
   "imageMarkFavorite": "Marcar como favorita",
   "imageViewOptions": "Ver opciones",
 
