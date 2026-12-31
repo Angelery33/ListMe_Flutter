@@ -21,6 +21,10 @@ class ImagePickerService {
   factory ImagePickerService() => _instance;
   ImagePickerService._internal();
 
+  /// Selector del sistema. Se puede sustituir en las pruebas.
+  @visibleForTesting
+  ImagePicker picker = ImagePicker();
+
   /// Indica si el recortador funciona en esta plataforma. Solo está disponible en
   /// Android e iOS; en web y escritorio no debe ofrecerse la acción de recortar.
   static bool get canCrop => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
@@ -40,26 +44,7 @@ class ImagePickerService {
     required ImageSource source,
     bool cropToSquare = true,
   }) async {
-    final ImagePicker picker = ImagePicker();
-
-    if (!kIsWeb) {
-      if (source == ImageSource.camera) {
-        final cameraStatus = await Permission.camera.request();
-        if (!cameraStatus.isGranted) {
-          _logger.warning('Permiso de cámara denegado');
-          return null;
-        }
-      } else if (source == ImageSource.gallery) {
-        var photosStatus = await Permission.photos.status;
-        if (!photosStatus.isGranted && !photosStatus.isLimited) {
-          photosStatus = await Permission.photos.request();
-          if (!photosStatus.isGranted && !photosStatus.isLimited) {
-            _logger.warning('Permiso de galería denegado');
-            return null;
-          }
-        }
-      }
-    }
+    if (!await _hasPermission(source)) return null;
 
     try {
       final XFile? image = await picker.pickImage(
@@ -83,6 +68,45 @@ class ImagePickerService {
       _logger.error('Error picking image', e);
       return null;
     }
+  }
+
+  /// Abre la galería permitiendo elegir varias fotos a la vez, sin recortarlas y
+  /// con la misma reducción de tamaño y calidad que [pickImage]. Devuelve una lista
+  /// vacía si el usuario cancela o no se pueden leer.
+  Future<List<XFile>> pickGalleryImages() async {
+    if (!await _hasPermission(ImageSource.gallery)) return const [];
+
+    try {
+      return await picker.pickMultiImage(
+        imageQuality: 85,
+        maxWidth: 1920,
+        maxHeight: 1920,
+      );
+    } catch (e) {
+      _logger.error('Error picking images', e);
+      return const [];
+    }
+  }
+
+  Future<bool> _hasPermission(ImageSource source) async {
+    if (kIsWeb) return true;
+    if (source == ImageSource.camera) {
+      final cameraStatus = await Permission.camera.request();
+      if (!cameraStatus.isGranted) {
+        _logger.warning('Permiso de cámara denegado');
+        return false;
+      }
+    } else if (source == ImageSource.gallery) {
+      var photosStatus = await Permission.photos.status;
+      if (!photosStatus.isGranted && !photosStatus.isLimited) {
+        photosStatus = await Permission.photos.request();
+        if (!photosStatus.isGranted && !photosStatus.isLimited) {
+          _logger.warning('Permiso de galería denegado');
+          return false;
+        }
+      }
+    }
+    return true;
   }
 
   /// Recorta una foto ya elegida con un rectángulo libre, ajustable desde sus

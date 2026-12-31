@@ -309,16 +309,23 @@ class _ItemEntryScreenState extends State<ItemEntryScreen> {
   }
 
   /// Abre la cámara o la galería del dispositivo (basado en [source]: `'camera'` o
-  /// `'gallery'`) y añade la imagen seleccionada a la cola de carga pendiente.
+  /// `'gallery'`) y añade las fotos elegidas a la cola de carga pendiente. Desde
+  /// la galería se pueden elegir varias a la vez.
   Future<void> _pickImage(String source) async {
-    final image = await _imagePicker.pickImage(
-      source: source == 'camera' ? ImageSource.camera : ImageSource.gallery,
-      cropToSquare: false,
-    );
-    if (image != null && mounted) {
+    final List<XFile> images;
+    if (source == 'camera') {
+      final photo = await _imagePicker.pickImage(
+        source: ImageSource.camera,
+        cropToSquare: false,
+      );
+      images = [if (photo != null) photo];
+    } else {
+      images = await _imagePicker.pickGalleryImages();
+    }
+    if (images.isNotEmpty && mounted) {
       setState(() {
-        _newImages.add(image.path);
-        _newImageFiles.add(image);
+        _newImages.addAll(images.map((image) => image.path));
+        _newImageFiles.addAll(images);
       });
     }
   }
