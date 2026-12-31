@@ -171,6 +171,13 @@ class _ListScreenState extends State<ListScreen> {
     context.read<ItemsProvider>().setSearchQuery(_searchController.text);
   }
 
+  /// Muestra u oculta el buscador. Al cerrarlo se borra lo buscado para que la
+  /// lista deje de estar filtrada.
+  void _toggleSearch() {
+    if (_isSearchVisible) _searchController.clear();
+    setState(() => _isSearchVisible = !_isSearchVisible);
+  }
+
   @override
   void dispose() {
     _searchController.removeListener(_onSearchChanged);
@@ -199,8 +206,7 @@ class _ListScreenState extends State<ListScreen> {
         onSettingsPressed: () => _navigateToListConfig(),
         onMenuSelected: _handleMenuSelection,
         onSharePressed: () => _showShareDialog(),
-        onSearchToggle: () =>
-            setState(() => _isSearchVisible = !_isSearchVisible),
+        onSearchToggle: _toggleSearch,
         isSearchVisible: _isSearchVisible,
         onEditPressed: () => _showEditListDialog(),
         onSyncPressed: () => _showSyncDialog(),
