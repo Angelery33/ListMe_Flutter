@@ -1257,4 +1257,35 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get itemImageUploadFailed =>
       'El ítem se guardó, pero alguna foto no se pudo subir.';
+
+  @override
+  String get settingsAboutSection => 'Acerca de';
+
+  @override
+  String get settingsAboutCredits => 'Información y créditos';
+
+  @override
+  String get creditsTitle => 'Créditos y fuentes de datos';
+
+  @override
+  String get creditsTmdb => 'Datos e imágenes de películas y series:';
+
+  @override
+  String get creditsGoogleBooks =>
+      'Búsqueda de libros, cómics y tomos de manga con Google Books.';
+
+  @override
+  String get creditsMyAnimeList =>
+      'Información de anime y manga procedente de MyAnimeList.';
+
+  @override
+  String get creditsMangaDex =>
+      'Información y portadas de manga procedentes de MangaDex.';
+
+  @override
+  String get creditsNoEndorsement =>
+      'ListMe no está afiliada a estos servicios ni cuenta con su respaldo.';
+
+  @override
+  String get linkOpenError => 'No se pudo abrir el enlace.';
 }

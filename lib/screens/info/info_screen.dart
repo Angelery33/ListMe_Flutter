@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 import '../../core/i18n/l10n_extension.dart';
+import '../../core/utils/external_link.dart';
 
 /// Pantalla de información de la aplicación ListMe.
 ///
 /// Muestra información sobre la aplicación, como su nombre, versión y autor.
 class InfoScreen extends StatelessWidget {
   const InfoScreen({super.key});
+
+  /// Aviso que exigen las condiciones de la API de TMDb. Es un texto literal:
+  /// no se traduce ni se modifica.
+  static const tmdbNotice =
+      'This product uses TMDB and the TMDB APIs but is not endorsed, '
+      'certified, or otherwise approved by TMDB.';
 
   @override
   Widget build(BuildContext context) {
@@ -42,9 +49,53 @@ class InfoScreen extends StatelessWidget {
               content:
                   'ListMe es una aplicación avanzada para la gestión de listas personales y compartidas, diseñada con Flutter.',
             ),
+            const SizedBox(height: 16),
+            _buildCredits(context),
           ],
         ),
       ),
+    );
+  }
+
+  /// Construye las atribuciones de las fuentes de datos externas.
+  Widget _buildCredits(BuildContext context) {
+    final l = context.l10n;
+    return _buildCard(
+      context,
+      title: l.creditsTitle,
+      children: [
+        Text(l.creditsTmdb),
+        const SizedBox(height: 12),
+        // Más pequeño que el logo de ListMe, como piden sus condiciones.
+        Image.asset(
+          'assets/images/tmdb_logo.png',
+          height: 16,
+          semanticLabel: 'TMDB',
+        ),
+        const SizedBox(height: 12),
+        const Text(tmdbNotice),
+        _buildLink(context, 'themoviedb.org', 'https://www.themoviedb.org'),
+        const Divider(height: 24),
+        Text(l.creditsGoogleBooks),
+        _buildLink(context, 'Google Books', 'https://books.google.com'),
+        const Divider(height: 24),
+        Text(l.creditsMyAnimeList),
+        _buildLink(context, 'MyAnimeList', 'https://myanimelist.net'),
+        const Divider(height: 24),
+        Text(l.creditsMangaDex),
+        _buildLink(context, 'MangaDex', 'https://mangadex.org'),
+        const Divider(height: 24),
+        Text(l.creditsNoEndorsement),
+      ],
+    );
+  }
+
+  Widget _buildLink(BuildContext context, String label, String url) {
+    return TextButton.icon(
+      style: TextButton.styleFrom(padding: EdgeInsets.zero),
+      onPressed: () => openExternalLink(context, url),
+      icon: const Icon(Icons.open_in_new, size: 16),
+      label: Text(label),
     );
   }
 
@@ -54,6 +105,12 @@ class InfoScreen extends StatelessWidget {
   /// estilo visual consistente.
   Widget _buildInfoTile(BuildContext context,
       {required String title, required String content}) {
+    return _buildCard(context, title: title, children: [Text(content)]);
+  }
+
+  /// Tarjeta redondeada con un [title] sobre sus [children].
+  Widget _buildCard(BuildContext context,
+      {required String title, required List<Widget> children}) {
     final theme = Theme.of(context);
     return Container(
       width: double.infinity,
@@ -73,7 +130,7 @@ class InfoScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Text(content),
+          ...children,
         ],
       ),
     );

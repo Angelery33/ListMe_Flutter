@@ -424,5 +424,15 @@
 
   "listOwnerYou": "Sua",
   "listOwnerCollaborator": "Colaborador",
-  "itemImageUploadFailed": "O item foi guardado, mas não foi possível carregar uma foto."
+  "itemImageUploadFailed": "O item foi guardado, mas não foi possível carregar uma foto.",
+
+  "settingsAboutSection": "Sobre",
+  "settingsAboutCredits": "Informações e créditos",
+  "creditsTitle": "Créditos e fontes de dados",
+  "creditsTmdb": "Dados e imagens de filmes e séries:",
+  "creditsGoogleBooks": "Pesquisa de livros, BD e volumes de manga com o Google Books.",
+  "creditsMyAnimeList": "Informações de anime e manga provenientes do MyAnimeList.",
+  "creditsMangaDex": "Informações e capas de manga provenientes do MangaDex.",
+  "creditsNoEndorsement": "A ListMe não é afiliada a estes serviços nem tem o seu apoio.",
+  "linkOpenError": "Não foi possível abrir a ligação."
 }

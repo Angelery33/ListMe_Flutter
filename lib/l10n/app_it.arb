@@ -424,5 +424,15 @@
 
   "listOwnerYou": "Tua",
   "listOwnerCollaborator": "Collaboratore",
-  "itemImageUploadFailed": "L'elemento è stato salvato, ma una foto non è stata caricata."
+  "itemImageUploadFailed": "L'elemento è stato salvato, ma una foto non è stata caricata.",
+
+  "settingsAboutSection": "Informazioni",
+  "settingsAboutCredits": "Informazioni e crediti",
+  "creditsTitle": "Crediti e fonti dei dati",
+  "creditsTmdb": "Dati e immagini di film e serie:",
+  "creditsGoogleBooks": "Ricerca di libri, fumetti e volumi manga con Google Books.",
+  "creditsMyAnimeList": "Informazioni su anime e manga provenienti da MyAnimeList.",
+  "creditsMangaDex": "Informazioni e copertine di manga provenienti da MangaDex.",
+  "creditsNoEndorsement": "ListMe non è affiliata a questi servizi né approvata da essi.",
+  "linkOpenError": "Impossibile aprire il link."
 }

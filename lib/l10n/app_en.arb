@@ -424,5 +424,15 @@
 
   "listOwnerYou": "Yours",
   "listOwnerCollaborator": "Collaborator",
-  "itemImageUploadFailed": "The item was saved, but a photo could not be uploaded."
+  "itemImageUploadFailed": "The item was saved, but a photo could not be uploaded.",
+
+  "settingsAboutSection": "About",
+  "settingsAboutCredits": "Information and credits",
+  "creditsTitle": "Credits and data sources",
+  "creditsTmdb": "Movie and TV data and images:",
+  "creditsGoogleBooks": "Book, comic and manga volume search with Google Books.",
+  "creditsMyAnimeList": "Anime and manga information from MyAnimeList.",
+  "creditsMangaDex": "Manga information and covers from MangaDex.",
+  "creditsNoEndorsement": "ListMe is not affiliated with or endorsed by these services.",
+  "linkOpenError": "The link could not be opened."
 }

@@ -424,5 +424,15 @@
 
   "listOwnerYou": "La vôtre",
   "listOwnerCollaborator": "Collaborateur",
-  "itemImageUploadFailed": "L'élément a été enregistré, mais une photo n'a pas pu être envoyée."
+  "itemImageUploadFailed": "L'élément a été enregistré, mais une photo n'a pas pu être envoyée.",
+
+  "settingsAboutSection": "À propos",
+  "settingsAboutCredits": "Informations et crédits",
+  "creditsTitle": "Crédits et sources de données",
+  "creditsTmdb": "Données et images des films et séries :",
+  "creditsGoogleBooks": "Recherche de livres, de BD et de tomes de manga avec Google Books.",
+  "creditsMyAnimeList": "Informations sur les animes et mangas provenant de MyAnimeList.",
+  "creditsMangaDex": "Informations et couvertures de mangas provenant de MangaDex.",
+  "creditsNoEndorsement": "ListMe n'est ni affiliée à ces services ni approuvée par eux.",
+  "linkOpenError": "Impossible d'ouvrir le lien."
 }

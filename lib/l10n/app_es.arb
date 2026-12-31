@@ -459,5 +459,15 @@
 
   "listOwnerYou": "Tuya",
   "listOwnerCollaborator": "Colaborador",
-  "itemImageUploadFailed": "El ítem se guardó, pero alguna foto no se pudo subir."
+  "itemImageUploadFailed": "El ítem se guardó, pero alguna foto no se pudo subir.",
+
+  "settingsAboutSection": "Acerca de",
+  "settingsAboutCredits": "Información y créditos",
+  "creditsTitle": "Créditos y fuentes de datos",
+  "creditsTmdb": "Datos e imágenes de películas y series:",
+  "creditsGoogleBooks": "Búsqueda de libros, cómics y tomos de manga con Google Books.",
+  "creditsMyAnimeList": "Información de anime y manga procedente de MyAnimeList.",
+  "creditsMangaDex": "Información y portadas de manga procedentes de MangaDex.",
+  "creditsNoEndorsement": "ListMe no está afiliada a estos servicios ni cuenta con su respaldo.",
+  "linkOpenError": "No se pudo abrir el enlace."
 }

@@ -27,6 +27,7 @@ dependencies:
   flutter_reorderable_grid_view: ^4.0.0
   cached_network_image: ^4.0.4
   flutter_cache_manager: ^3.4.5
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
@@ -64,3 +65,4 @@ flutter:
   assets:
     - assets/images/background.png
     - assets/images/logobiblio.png
+    - assets/images/tmdb_logo.png
