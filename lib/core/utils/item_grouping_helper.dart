@@ -117,11 +117,9 @@ class ItemGroupingHelper {
     // 3. Agrupación
     Map<String, List<ItemModel>> grouped = {};
 
-    final hasNonDefaultStatus = filtered.any(
-      (i) => i.status != null && i.status != 'PENDING',
-    );
-
-    if (list.supportsCompletion || hasNonDefaultStatus) {
+    // Manda la configuración de la lista: con el completado desactivado, el
+    // estado guardado en los elementos se conserva pero no agrupa.
+    if (list.supportsCompletion) {
       _groupByStatus(filtered, grouped, statusOrder: list.statusOrder);
     } else if (list.supportsWishlist && !isSearching) {
       _groupByWishlist(filtered, grouped);
