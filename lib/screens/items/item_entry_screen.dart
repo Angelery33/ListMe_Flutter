@@ -313,6 +313,7 @@ class _ItemEntryScreenState extends State<ItemEntryScreen> {
   Future<void> _pickImage(String source) async {
     final image = await _imagePicker.pickImage(
       source: source == 'camera' ? ImageSource.camera : ImageSource.gallery,
+      cropToSquare: false,
     );
     if (image != null && mounted) {
       setState(() {
@@ -320,6 +321,24 @@ class _ItemEntryScreenState extends State<ItemEntryScreen> {
         _newImageFiles.add(image);
       });
     }
+  }
+
+  /// Recorta la foto nueva [index] y la sustituye en la misma posición, de modo
+  /// que se conservan el orden y la portada elegida.
+  Future<void> _cropNewImage(int index) async {
+    final path = _newImages[index];
+    final cropped = await _imagePicker.cropImage(
+      path,
+      title: context.l10n.imageCrop,
+    );
+    if (cropped == null || !mounted) return;
+    // La lista pudo cambiar mientras el recortador estaba abierto.
+    final current = _newImages.indexOf(path);
+    if (current < 0) return;
+    setState(() {
+      _newImages[current] = cropped.path;
+      _newImageFiles[current] = cropped;
+    });
   }
 
   /// Abre [SearchImportScreen] para la categoría de la lista actual y rellena los
@@ -765,6 +784,7 @@ class _ItemEntryScreenState extends State<ItemEntryScreen> {
                 newImages: _newImages,
                 favoriteIndex: _favoriteImageIndex,
                 onPickImage: _pickImage,
+                onCropNew: ImagePickerService.canCrop ? _cropNewImage : null,
                 onRemoveExisting: (idx) {
                   setState(() {
                     if (idx < 0 || idx >= _existingImages.length) return;

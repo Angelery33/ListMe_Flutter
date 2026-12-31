@@ -36,6 +36,10 @@ class EntryImagePicker extends StatelessWidget {
   /// Se llama con el índice de la lista (dentro de [newImages]) de la nueva imagen a eliminar.
   final Function(int) onRemoveNew;
 
+  /// Se llama con el índice (dentro de [newImages]) de la foto a recortar. Si es
+  /// nulo (web y escritorio), no se muestra la acción.
+  final Function(int)? onCropNew;
+
   /// Se llama con el índice combinado cuando el usuario toca una estrella para convertir una imagen
   /// en la favorita.
   final Function(int) onSetFavorite;
@@ -50,6 +54,7 @@ class EntryImagePicker extends StatelessWidget {
     required this.onRemoveExisting,
     required this.onRemoveNew,
     required this.onSetFavorite,
+    this.onCropNew,
   });
 
   /// Muestra una hoja inferior modal pidiendo al usuario que elija entre galería y
@@ -137,6 +142,9 @@ class EntryImagePicker extends StatelessWidget {
                       index: index,
                       imagePath: entry.value,
                       onRemove: () => onRemoveNew(entry.key),
+                      onCrop: onCropNew == null
+                          ? null
+                          : () => onCropNew!(entry.key),
                       isFavorite: _isFavorite(index),
                       onSetFavorite: () => onSetFavorite(index),
                     );
@@ -196,6 +204,7 @@ class EntryImagePicker extends StatelessWidget {
     String? remoteImageUrl,
     required VoidCallback onRemove,
     required VoidCallback onSetFavorite,
+    VoidCallback? onCrop,
     bool isFavorite = false,
   }) {
     return Container(
@@ -257,6 +266,30 @@ class EntryImagePicker extends StatelessWidget {
               ),
             ),
           ),
+          // Crop button
+          if (onCrop != null)
+            Positioned(
+              bottom: 4,
+              left: 4,
+              child: Tooltip(
+                message: context.l10n.imageCrop,
+                child: GestureDetector(
+                  onTap: onCrop,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.primaryContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.crop,
+                      color: Theme.of(context).colorScheme.primary,
+                      size: 16,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           // Set as favorite button
           if (!isFavorite)
             Positioned(

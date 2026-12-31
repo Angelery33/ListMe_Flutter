@@ -21,6 +21,10 @@ class ImagePickerService {
   factory ImagePickerService() => _instance;
   ImagePickerService._internal();
 
+  /// Indica si el recortador funciona en esta plataforma. Solo está disponible en
+  /// Android e iOS; en web y escritorio no debe ofrecerse la acción de recortar.
+  static bool get canCrop => !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+
   /// Abre el selector de imágenes para la [source] dada y devuelve el [XFile] seleccionado,
   /// o `null` si el usuario cancela o se deniega un permiso.
   ///
@@ -81,14 +85,22 @@ class ImagePickerService {
     }
   }
 
-  Future<File?> _cropImage(String imagePath) async {
+  /// Recorta una foto ya elegida. Devuelve el fichero recortado, o `null` si el
+  /// usuario cancela o el recortador falla; en ambos casos la foto original se conserva.
+  Future<XFile?> cropImage(String imagePath, {required String title}) async {
+    final File? cropped = await _cropImage(imagePath, title: title);
+    if (cropped == null || cropped.path == imagePath) return null;
+    return XFile(cropped.path);
+  }
+
+  Future<File?> _cropImage(String imagePath, {String title = 'Recortar'}) async {
     try {
       final croppedFile = await ImageCropper().cropImage(
         sourcePath: imagePath,
         aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
         uiSettings: [
           AndroidUiSettings(
-            toolbarTitle: 'Recortar',
+            toolbarTitle: title,
             toolbarColor: Colors.black,
             toolbarWidgetColor: Colors.white,
             backgroundColor: Colors.black,
@@ -99,7 +111,7 @@ class ImagePickerService {
             hideBottomControls: false,
           ),
           IOSUiSettings(
-            title: 'Recortar',
+            title: title,
             aspectRatioLockEnabled: true,
             resetAspectRatioEnabled: false,
           ),
